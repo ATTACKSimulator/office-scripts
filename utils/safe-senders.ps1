@@ -22,7 +22,7 @@ function addSafeSenders {
         [string[]]$domains
     )
 
-    # Validate domain format
+    # Validate domain format (before adding @ prefix)
     foreach ($domain in $domains) {
         if ($domain -notmatch '^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$') {
             throw "Invalid domain format: $domain"
@@ -75,7 +75,7 @@ function removeSafeSenders {
         [string[]]$domains
     )
 
-    # Validate domain format
+    # Validate domain format (before adding @ prefix)
     foreach ($domain in $domains) {
         if ($domain -notmatch '^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$') {
             throw "Invalid domain format: $domain"

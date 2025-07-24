@@ -5,10 +5,10 @@ function addSafeUrls {
 
     foreach ($url in $urls) {
         $firstUrl = $url + "/*"
-        Write-Host "Adding $firstUrl to the safe urls list." -ForegroundColor green
+        Write-Host "Adding $firstUrl to the safe urls list."
         New-TenantAllowBlockListItems -Allow -ListType Url -ListSubType AdvancedDelivery -Entries $firstUrl -NoExpiration
         $secondUrl = "*." + $url + "/*"
-        Write-Host "Adding $secondUrl to the safe urls list." -ForegroundColor green
+        Write-Host "Adding $secondUrl to the safe urls list."
         New-TenantAllowBlockListItems -Allow -ListType Url -ListSubType AdvancedDelivery -Entries $secondUrl -NoExpiration
     }
 }
@@ -20,10 +20,10 @@ function removeSafeUrls {
 
     foreach ($url in $urls) {
         $firstUrl = $url + "/*"
-        Write-Host "Removing $firstUrl to the safe urls list." -ForegroundColor green
+        Write-Host "Removing $firstUrl to the safe urls list."
         Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $firstUrl
         $secondUrl = "*." + $url + "/*"
-        Write-Host "Removing $secondUrl to the safe urls list." -ForegroundColor green
+        Write-Host "Removing $secondUrl to the safe urls list."
         Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $secondUrl
     }
 }
