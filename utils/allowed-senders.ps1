@@ -2,8 +2,16 @@ function addAllowedSenders {
     #define the domains param
     param(
         [Parameter(Mandatory=$true)]
+        [ValidateNotNullOrEmpty()]
         [string[]]$domains
-    )   
+    )
+
+    # Validate domain format
+    foreach ($domain in $domains) {
+        if ($domain -notmatch '^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$') {
+            throw "Invalid domain format: $domain"
+        }
+    }   
 
     $defaultPolicy = Get-HostedContentFilterPolicy -Identity Default
     if ($defaultPolicy) {
@@ -19,8 +27,16 @@ function removeAllowedSenders {
     #define the domains param
     param(
         [Parameter(Mandatory=$true)]
+        [ValidateNotNullOrEmpty()]
         [string[]]$domains
-    )   
+    )
+
+    # Validate domain format
+    foreach ($domain in $domains) {
+        if ($domain -notmatch '^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$') {
+            throw "Invalid domain format: $domain"
+        }
+    }   
 
     $defaultPolicy = Get-HostedContentFilterPolicy -Identity Default
     if ($defaultPolicy) {
@@ -66,8 +82,16 @@ function checkDomainsInSpecificPolicy {
 function checkAllowedSenders {
     param (
         [Parameter(Mandatory=$true)]
+        [ValidateNotNullOrEmpty()]
         [string[]]$domains
     )
+
+    # Validate domain format
+    foreach ($domain in $domains) {
+        if ($domain -notmatch '^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$') {
+            throw "Invalid domain format: $domain"
+        }
+    }
 
     $defaultPolicy = Get-HostedContentFilterPolicy -Identity Default
     if ($defaultPolicy) {
