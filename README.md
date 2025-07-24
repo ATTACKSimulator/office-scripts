@@ -28,6 +28,25 @@ Before using these scripts, ensure you have:
 - The latest PowerShell installed on Windows or Mac
 - Minimal knowledge of terminal commands (like changing directories and running a script).
 
+### Windows Users: Enable Script Execution
+
+**Important:** On Windows, you must run this command in PowerShell before executing any scripts:
+
+```powershell
+Set-ExecutionPolicy Bypass -Scope Process
+```
+
+**What this command does:** This temporarily allows PowerShell scripts to run in your current PowerShell session. By default, Windows blocks all PowerShell scripts for security reasons.
+
+**Why it's safe:**
+
+- The `-Scope Process` parameter means this change only applies to your current PowerShell window
+- Once you close PowerShell, the setting returns to the default secure state
+- It doesn't permanently change your system's security settings
+- It only affects the current session, not your entire computer
+
+This is a standard requirement for running PowerShell scripts on Windows and is completely safe when used with trusted scripts like these.
+
 ## Scripts Overview
 
 This repository includes the following scripts:
