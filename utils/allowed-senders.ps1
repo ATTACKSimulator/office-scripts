@@ -47,7 +47,7 @@ function checkDomainsInSpecificPolicy {
         } elseif ($_.Domain) {
             $_.Domain.ToLower()
         } else {
-            Write-Warning "Unexpected data type in AllowedSenderDomains" -ForegroundColor red
+            Write-Warning "Unexpected data type in AllowedSenderDomains"
             $_
         }
     }

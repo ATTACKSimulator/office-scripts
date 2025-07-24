@@ -5,8 +5,9 @@ function Add-AtPrefix {
 
     $domains = $domains | ForEach-Object {
         if ($_ -notmatch "^@") {
-            "@" + $_
-        } else {
+            "*@" + $_
+        }
+        else {
             $_
         }
     }
@@ -23,7 +24,7 @@ function addSafeSenders {
 
     $mailboxes = Get-Mailbox
     foreach ($mailbox in $mailboxes) {
-        Set-MailboxJunkEmailConfiguration -Identity $mailbox.Identity -TrustedSendersAndDomains @{Add=$domains}
+        Set-MailboxJunkEmailConfiguration -Identity $mailbox.Identity -TrustedSendersAndDomains @{Add = $domains }
         Write-Host "The following domains have been added to the safe senders list for $($mailbox.Identity): $($domains -join ', ') \n" -ForegroundColor green
     }
 }
@@ -58,7 +59,7 @@ function removeSafeSenders {
 
     $mailboxes = Get-Mailbox
     foreach ($mailbox in $mailboxes) {
-        Set-MailboxJunkEmailConfiguration -Identity $mailbox.Identity -TrustedSendersAndDomains @{Remove=$domains}
+        Set-MailboxJunkEmailConfiguration -Identity $mailbox.Identity -TrustedSendersAndDomains @{Remove = $domains }
         Write-Host "The following domains have been removed from the safe senders list for $($mailbox.Identity): $($domains -join ', ') \n" -ForegroundColor green
     }
 }

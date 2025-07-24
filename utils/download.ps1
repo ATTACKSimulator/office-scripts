@@ -3,11 +3,17 @@ function downloadData {
         [string]$url
     )
     
-    $response = Invoke-WebRequest -Uri $url
-    $data = $response.Content -split "`n"
+    try {
+        $response = Invoke-WebRequest -Uri $url -ErrorAction Stop
+        $data = $response.Content -split "`n"
 
-    Write-Host "Data downloaded successfully." -ForegroundColor Green
-    return $data
+        Write-Host "Data downloaded successfully." -ForegroundColor Green
+        return $data
+    }
+    catch {
+        Write-Host "Failed to download data from $url. Error: $($_.Exception.Message)" -ForegroundColor Red
+        throw
+    }
 }
 
 function downloadEmailDomains {

@@ -2,7 +2,7 @@
 . "./utils/download.ps1"
 
 function emailDomains {
-    # Promp the user if they want to add custom email domains or use the default list
+    # Prompt the user if they want to add custom email domains or use the default list
     Write-Host "[?] Would you like to add custom email domains? (y/N)" -ForegroundColor Magenta
     
     $response = Read-Host
