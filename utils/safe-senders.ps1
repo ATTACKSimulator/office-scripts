@@ -25,7 +25,7 @@ function addSafeSenders {
     # Validate domain format (before adding @ prefix)
     foreach ($domain in $domains) {
         if ($domain -notmatch '^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$') {
-            throw "Invalid domain format: $domain"
+            throw (t "invalid_domain" $domain)
         }
     }
 
@@ -36,36 +36,36 @@ function addSafeSenders {
         foreach ($mailbox in $mailboxes) {
             try {
                 Set-MailboxJunkEmailConfiguration -Identity $mailbox.Identity -TrustedSendersAndDomains @{Add = $domains } -ErrorAction Stop
-                Write-Host "The following domains have been added to the safe senders list for $($mailbox.Identity): $($domains -join ', ') \n" -ForegroundColor green
+                Write-Host (t "domains_added_safe_senders" @($mailbox.Identity, ($domains -join ', '))) -ForegroundColor green
             }
             catch {
-                Write-Host "Failed to update safe senders for $($mailbox.Identity): $($_.Exception.Message)" -ForegroundColor Red
+                Write-Host (t "failed_update_safe_senders" @($mailbox.Identity, $_.Exception.Message)) -ForegroundColor Red
             }
         }
     }
     catch {
-        throw "Failed to retrieve mailboxes: $($_.Exception.Message)"
+        throw (t "failed_retrieve_mailboxes" $_.Exception.Message)
     }
 }
 
 function checkSafeSenders {
-    Write-Host "Type an email address to check if it has the correct safe senders configuration."
-    $email = Read-Host "Email address (or press enter to use a random one from your account)"
+    Write-Host (t "enter_email_check")
+    $email = Read-Host (t "email_prompt")
 
     # If the user didn't provide an email address, use a random one from the account that is a real mailbox
     if ($email -eq "") {
         $email = Get-Mailbox -ResultSize 1 | Select-Object -ExpandProperty PrimarySmtpAddress
-        Write-Host "Using email address: $email"   
+        Write-Host (t "using_email" $email)
     }
 
     # Check if the email address is valid
     if ($email -notmatch "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$") {
-        throw "Invalid email address: $email"
+        throw (t "invalid_email" $email)
     }
 
-    Write-Host "The safe sender configuration for $email is:"
+    Write-Host (t "safe_sender_config_for" $email)
     (Get-MailboxJunkEmailConfiguration -Identity $email).TrustedSendersAndDomains
-    Write-Host "The safe sender configuration for $email."
+    Write-Host (t "safe_sender_config_complete" $email)
 }
 
 function removeSafeSenders {
@@ -78,7 +78,7 @@ function removeSafeSenders {
     # Validate domain format (before adding @ prefix)
     foreach ($domain in $domains) {
         if ($domain -notmatch '^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$') {
-            throw "Invalid domain format: $domain"
+            throw (t "invalid_domain" $domain)
         }
     }
 
@@ -89,14 +89,14 @@ function removeSafeSenders {
         foreach ($mailbox in $mailboxes) {
             try {
                 Set-MailboxJunkEmailConfiguration -Identity $mailbox.Identity -TrustedSendersAndDomains @{Remove = $domains } -ErrorAction Stop
-                Write-Host "The following domains have been removed from the safe senders list for $($mailbox.Identity): $($domains -join ', ') \n" -ForegroundColor green
+                Write-Host (t "domains_removed_safe_senders" @($mailbox.Identity, ($domains -join ', '))) -ForegroundColor green
             }
             catch {
-                Write-Host "Failed to update safe senders for $($mailbox.Identity): $($_.Exception.Message)" -ForegroundColor Red
+                Write-Host (t "failed_update_safe_senders" @($mailbox.Identity, $_.Exception.Message)) -ForegroundColor Red
             }
         }
     }
     catch {
-        throw "Failed to retrieve mailboxes: $($_.Exception.Message)"
+        throw (t "failed_retrieve_mailboxes" $_.Exception.Message)
     }
 }

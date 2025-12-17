@@ -3,10 +3,10 @@ function prompt {
         [string]$message
     )
     Write-Host $message
-    Write-Host "[?] Do you want to continue? (Y/n)" -ForegroundColor Magenta
+    Write-Host (t "continue_prompt") -ForegroundColor Magenta
     $response = Read-Host
-    if ($response -ne 'Y' -and $response -ne 'y' -and $response -ne '') {
-        Write-Host "Script execution stopped." -ForegroundColor Red
+    if ($response -ne '' -and $response -ne 'Y' -and $response -ne 'y') {
+        Write-Host (t "script_stopped") -ForegroundColor Red
         exit
     }
 }

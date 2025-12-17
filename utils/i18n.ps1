@@ -1,0 +1,918 @@
+# Language selection and translations
+$script:CurrentLanguage = "en"
+
+$script:Translations = @{
+    "en" = @{
+        # Prompt
+        "continue_prompt" = "[?] Do you want to continue? (Y/n)"
+        "script_stopped" = "Script execution stopped."
+
+        # Connect
+        "module_not_installed" = "The module ExchangeOnlineManagement is not installed."
+        "install_module_prompt" = "Do you want to install it now? (Y/n)"
+        "module_required" = "The ExchangeOnlineManagement module is required. Please install it manually."
+
+        # Download
+        "data_downloaded" = "Data downloaded successfully."
+        "download_failed" = "Failed to download data from {0}. Error: {1}"
+        "downloading_domains" = "Downloading the list of domains from ATTACK Simulator..."
+        "downloading_ips" = "Downloading the list of IP addresses from ATTACK Simulator..."
+        "downloading_landing_domains" = "Downloading the list of landing domains from ATTACK Simulator..."
+
+        # Data/Custom
+        "custom_email_domains_prompt" = "[?] Would you like to add custom email domains? (Y/n)"
+        "custom_landing_domains_prompt" = "[?] Would you like to add custom landing domains? (Y/n)"
+        "enter_custom_email_domains" = "Please type your custom email domains."
+        "enter_custom_landing_domains" = "Please type your custom landing pages domains."
+        "enter_domains_comma_separated" = "Please enter the custom domains separated by commas."
+        "custom_domains_added" = "Custom domains added successfully."
+        "invalid_domain_custom" = "Invalid domain: {0}"
+        "please_try_again" = "Please try again."
+
+        # Safe URLs
+        "url_already_exists" = "{0} already exists in the safe urls list."
+        "adding_url" = "Adding {0} to the safe urls list."
+        "removing_url" = "Removing {0} from the safe urls list."
+        "urls_in_list" = "The following urls are in the safe urls list:"
+
+        # Defender
+        "updated_connection_filter" = "Updated the default Connection Filter Policy with the new allowed IPs."
+        "no_connection_filter" = "No default Connection Filter Policy found."
+        "removed_ips_connection_filter" = "Removed the ATTACK Simulator IPs from the default Connection Filter Policy."
+        "missing_ips" = "The following IP addresses are missing from the Connection Filter Policy:"
+        "all_ips_added" = "All IP addresses are added to the Connection Filter Policy."
+        "existing_simulation_found" = "Existing simulation found. Updating..."
+        "no_changes_detected" = "No changes detected. Skipping..."
+        "added_ips_domains" = "Added {0} new IPs and {1} new domains to the Third Party Phishing Simulation configuration."
+        "removed_ips_domains" = "Removed {0} IPs and {1} domains from the Third Party Phishing Simulation configuration."
+        "updated_phishing_simulation" = "Successfully updated the Third Party Phishing Simulation configuration."
+        "no_simulation_found" = "No existing simulation found. Creating new configuration..."
+        "added_phishing_simulation" = "Successfully added new Third Party Phishing Simulation configuration."
+        "removed_phishing_simulation" = "Successfully removed the Third Party Phishing Simulation configuration."
+        "failed_remove_phishing_simulation" = "Failed to remove the Third Party Phishing Simulation configuration: {0}"
+        "no_existing_simulation" = "No existing simulation found."
+        "checking_updates" = "Existing simulation found. Checking for updates..."
+        "missing_domains_simulation" = "We've found missing domains in the simulation configuration:"
+        "extra_domains_simulation" = "We've found extra domains in the simulation configuration:"
+        "all_domains_up_to_date" = "All email domains are up to date."
+        "missing_ips_simulation" = "We've found missing IPs in the simulation configuration:"
+        "extra_ips_simulation" = "We've found extra IPs in the simulation configuration:"
+        "all_ips_up_to_date" = "All IPs are up to date."
+        "adding_defender_settings" = "Adding ATTACK Simulator settings to Microsoft 365 Defender..."
+        "removing_defender_settings" = "Removing ATTACK Simulator settings from Microsoft 365 Defender..."
+        "checking_defender_settings" = "Checking ATTACK Simulator settings in Microsoft 365 Defender..."
+
+        # Allowed Senders
+        "invalid_domain" = "Invalid domain format: {0}"
+        "updated_antispam_policy" = "Updated the default Antispam Inbound Policy with the new allowed domains."
+        "no_antispam_policy" = "No default Antispam Inbound Policy found."
+        "removing_domains" = "Removing domains: {0}"
+        "unexpected_data_type" = "Unexpected data type in AllowedSenderDomains"
+        "missing_domains_antispam" = "The following email domains are missing from the Antispam Inbound Policy:"
+        "all_domains_added" = "All required domains are added to the Antispam Inbound Policy."
+
+        # Transport Rule
+        "creating_transport_rule" = "Creating the transport rule '{0}'..."
+        "transport_rule_created" = "The transport rule '{0}' has been created."
+        "transport_rule_exists" = "The transport rule '{0}' already exists."
+        "failed_create_transport_rule" = "Failed to create transport rule '{0}': {1}"
+        "transport_rule_not_exist" = "The transport rule '{0}' does not exist."
+        "transport_rule_exists_check" = "The transport rule '{0}' exists."
+        "removing_transport_rule" = "Removing the transport rule '{0}'..."
+        "transport_rule_removed" = "The transport rule '{0}' has been removed."
+        "failed_remove_transport_rule" = "Failed to remove transport rule '{0}': {1}"
+
+        # Safe Senders
+        "domains_added_safe_senders" = "The following domains have been added to the safe senders list for {0}: {1}"
+        "failed_update_safe_senders" = "Failed to update safe senders for {0}: {1}"
+        "failed_retrieve_mailboxes" = "Failed to retrieve mailboxes: {0}"
+        "enter_email_check" = "Type an email address to check if it has the correct safe senders configuration."
+        "email_prompt" = "Email address (or press enter to use a random one from your account)"
+        "using_email" = "Using email address: {0}"
+        "invalid_email" = "Invalid email address: {0}"
+        "safe_sender_config_for" = "The safe sender configuration for {0} is:"
+        "safe_sender_config_complete" = "The safe sender configuration for {0}."
+        "domains_removed_safe_senders" = "The following domains have been removed from the safe senders list for {0}: {1}"
+
+        # Review
+        "script_will_add" = "The script will add the following settings:"
+        "allowed_senders_label" = " - Allowed Senders ({0}): {1}"
+        "transport_rule_label" = " - Transport Rule: Add a transport rule to allow emails from ATTACK Simulator"
+        "safe_senders_label" = " - Safe Senders ({0}): {1}"
+        "safe_urls_label" = " - Safe URLs ({0}): {1}"
+        "defender_ips_label" = " - Defender: Add the following IPs to the IP Allow List ({0}): {1}"
+        "defender_email_domains_label" = " - Defender: Add the following email domains to the Allow List ({0}): {1}"
+        "defender_landing_domains_label" = " - Defender: Add the following landing domains to the Allow List ({0}): {1}"
+        "review_confirm" = "Please review the settings and confirm"
+
+        # Whitelist
+        "whitelist_intro" = "This script will whitelist ATTACK Simulator in Office 365. This script combines the following scripts: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1 and _defender-add.ps1. A login prompt will appear shortly."
+        "done_wait" = "Done. Please wait 10 minutes for settings to be propagated."
+        "error_occurred" = "An error occurred. Please try again."
+
+        # Individual scripts
+        "safe_urls_add_intro" = "This script will add ATTACK Simulator domains to the safe urls list. A login prompt will appear shortly."
+        "safe_urls_remove_intro" = "This script will remove ATTACK Simulator domains from the safe urls list. A login prompt will appear shortly."
+        "safe_urls_check_intro" = "This script will check ATTACK Simulator domains in the safe urls list. A login prompt will appear shortly."
+        "allowed_senders_add_intro" = "This script will add ATTACK Simulator domains to the default spam filter policy. A login prompt will appear shortly."
+        "allowed_senders_remove_intro" = "This script will remove ATTACK Simulator domains from the default spam filter policy. A login prompt will appear shortly."
+        "allowed_senders_check_intro" = "This script will check ATTACK Simulator domains in the default spam filter policy. A login prompt will appear shortly."
+        "defender_add_intro" = "This script will add ATTACK Simulator settings to Microsoft 365 Defender. A login prompt will appear shortly."
+        "defender_remove_intro" = "This script will remove ATTACK Simulator settings from Microsoft 365 Defender. A login prompt will appear shortly."
+        "defender_check_intro" = "This script will check ATTACK Simulator settings in Microsoft 365 Defender. A login prompt will appear shortly."
+        "transport_rule_add_intro" = "This script will add the ATTACK Simulator transport rule. A login prompt will appear shortly."
+        "transport_rule_remove_intro" = "This script will remove the ATTACK Simulator transport rule. A login prompt will appear shortly."
+        "transport_rule_check_intro" = "This script will check the ATTACK Simulator transport rule. A login prompt will appear shortly."
+        "safe_senders_add_intro" = "This script will add ATTACK Simulator domains to the safe senders list for all mailboxes. A login prompt will appear shortly."
+        "safe_senders_remove_intro" = "This script will remove ATTACK Simulator domains from the safe senders list for all mailboxes. A login prompt will appear shortly."
+        "safe_senders_check_intro" = "This script will check if ATTACK Simulator domains are in the safe senders list. A login prompt will appear shortly."
+
+        # Language selection
+        "select_language" = "Select language / Seleccione idioma / Selectati limba / Epilogi glossa / Choisissez la langue / Sprache waehlen:"
+        "language_options" = "1. English  2. Spanish  3. Romanian  4. Greek  5. French  6. German"
+        "invalid_selection" = "Invalid selection. Using English."
+    }
+    "es" = @{
+        # Prompt
+        "continue_prompt" = "[?] Desea continuar? (Y/n)"
+        "script_stopped" = "Ejecucion del script detenida."
+
+        # Connect
+        "module_not_installed" = "El modulo ExchangeOnlineManagement no esta instalado."
+        "install_module_prompt" = "Desea instalarlo ahora? (Y/n)"
+        "module_required" = "El modulo ExchangeOnlineManagement es necesario. Por favor, instalelo manualmente."
+
+        # Download
+        "data_downloaded" = "Datos descargados exitosamente."
+        "download_failed" = "Error al descargar datos de {0}. Error: {1}"
+        "downloading_domains" = "Descargando la lista de dominios de ATTACK Simulator..."
+        "downloading_ips" = "Descargando la lista de direcciones IP de ATTACK Simulator..."
+        "downloading_landing_domains" = "Descargando la lista de dominios de destino de ATTACK Simulator..."
+
+        # Data/Custom
+        "custom_email_domains_prompt" = "[?] Desea agregar dominios de correo personalizados? (Y/n)"
+        "custom_landing_domains_prompt" = "[?] Desea agregar dominios de destino personalizados? (Y/n)"
+        "enter_custom_email_domains" = "Por favor escriba sus dominios de correo personalizados."
+        "enter_custom_landing_domains" = "Por favor escriba sus dominios de paginas de destino personalizados."
+        "enter_domains_comma_separated" = "Por favor ingrese los dominios personalizados separados por comas."
+        "custom_domains_added" = "Dominios personalizados agregados exitosamente."
+        "invalid_domain_custom" = "Dominio invalido: {0}"
+        "please_try_again" = "Por favor intente de nuevo."
+
+        # Safe URLs
+        "url_already_exists" = "{0} ya existe en la lista de URLs seguras."
+        "adding_url" = "Agregando {0} a la lista de URLs seguras."
+        "removing_url" = "Eliminando {0} de la lista de URLs seguras."
+        "urls_in_list" = "Las siguientes URLs estan en la lista de URLs seguras:"
+
+        # Defender
+        "updated_connection_filter" = "Se actualizo la politica de filtro de conexion predeterminada con las nuevas IPs permitidas."
+        "no_connection_filter" = "No se encontro la politica de filtro de conexion predeterminada."
+        "removed_ips_connection_filter" = "Se eliminaron las IPs de ATTACK Simulator de la politica de filtro de conexion predeterminada."
+        "missing_ips" = "Las siguientes direcciones IP faltan en la politica de filtro de conexion:"
+        "all_ips_added" = "Todas las direcciones IP estan agregadas a la politica de filtro de conexion."
+        "existing_simulation_found" = "Simulacion existente encontrada. Actualizando..."
+        "no_changes_detected" = "No se detectaron cambios. Omitiendo..."
+        "added_ips_domains" = "Se agregaron {0} nuevas IPs y {1} nuevos dominios a la configuracion de simulacion de phishing de terceros."
+        "removed_ips_domains" = "Se eliminaron {0} IPs y {1} dominios de la configuracion de simulacion de phishing de terceros."
+        "updated_phishing_simulation" = "Configuracion de simulacion de phishing de terceros actualizada exitosamente."
+        "no_simulation_found" = "No se encontro simulacion existente. Creando nueva configuracion..."
+        "added_phishing_simulation" = "Nueva configuracion de simulacion de phishing de terceros agregada exitosamente."
+        "removed_phishing_simulation" = "Configuracion de simulacion de phishing de terceros eliminada exitosamente."
+        "failed_remove_phishing_simulation" = "Error al eliminar la configuracion de simulacion de phishing de terceros: {0}"
+        "no_existing_simulation" = "No se encontro simulacion existente."
+        "checking_updates" = "Simulacion existente encontrada. Verificando actualizaciones..."
+        "missing_domains_simulation" = "Se encontraron dominios faltantes en la configuracion de simulacion:"
+        "extra_domains_simulation" = "Se encontraron dominios adicionales en la configuracion de simulacion:"
+        "all_domains_up_to_date" = "Todos los dominios de correo estan actualizados."
+        "missing_ips_simulation" = "Se encontraron IPs faltantes en la configuracion de simulacion:"
+        "extra_ips_simulation" = "Se encontraron IPs adicionales en la configuracion de simulacion:"
+        "all_ips_up_to_date" = "Todas las IPs estan actualizadas."
+        "adding_defender_settings" = "Agregando configuracion de ATTACK Simulator a Microsoft 365 Defender..."
+        "removing_defender_settings" = "Eliminando configuracion de ATTACK Simulator de Microsoft 365 Defender..."
+        "checking_defender_settings" = "Verificando configuracion de ATTACK Simulator en Microsoft 365 Defender..."
+
+        # Allowed Senders
+        "invalid_domain" = "Formato de dominio invalido: {0}"
+        "updated_antispam_policy" = "Se actualizo la politica antispam de entrada predeterminada con los nuevos dominios permitidos."
+        "no_antispam_policy" = "No se encontro la politica antispam de entrada predeterminada."
+        "removing_domains" = "Eliminando dominios: {0}"
+        "unexpected_data_type" = "Tipo de dato inesperado en AllowedSenderDomains"
+        "missing_domains_antispam" = "Los siguientes dominios de correo faltan en la politica antispam de entrada:"
+        "all_domains_added" = "Todos los dominios requeridos estan agregados a la politica antispam de entrada."
+
+        # Transport Rule
+        "creating_transport_rule" = "Creando la regla de transporte '{0}'..."
+        "transport_rule_created" = "La regla de transporte '{0}' ha sido creada."
+        "transport_rule_exists" = "La regla de transporte '{0}' ya existe."
+        "failed_create_transport_rule" = "Error al crear la regla de transporte '{0}': {1}"
+        "transport_rule_not_exist" = "La regla de transporte '{0}' no existe."
+        "transport_rule_exists_check" = "La regla de transporte '{0}' existe."
+        "removing_transport_rule" = "Eliminando la regla de transporte '{0}'..."
+        "transport_rule_removed" = "La regla de transporte '{0}' ha sido eliminada."
+        "failed_remove_transport_rule" = "Error al eliminar la regla de transporte '{0}': {1}"
+
+        # Safe Senders
+        "domains_added_safe_senders" = "Los siguientes dominios han sido agregados a la lista de remitentes seguros para {0}: {1}"
+        "failed_update_safe_senders" = "Error al actualizar remitentes seguros para {0}: {1}"
+        "failed_retrieve_mailboxes" = "Error al obtener buzones: {0}"
+        "enter_email_check" = "Escriba una direccion de correo para verificar si tiene la configuracion correcta de remitentes seguros."
+        "email_prompt" = "Direccion de correo (o presione enter para usar una aleatoria de su cuenta)"
+        "using_email" = "Usando direccion de correo: {0}"
+        "invalid_email" = "Direccion de correo invalida: {0}"
+        "safe_sender_config_for" = "La configuracion de remitentes seguros para {0} es:"
+        "safe_sender_config_complete" = "Configuracion de remitentes seguros para {0}."
+        "domains_removed_safe_senders" = "Los siguientes dominios han sido eliminados de la lista de remitentes seguros para {0}: {1}"
+
+        # Review
+        "script_will_add" = "El script agregara las siguientes configuraciones:"
+        "allowed_senders_label" = " - Remitentes Permitidos ({0}): {1}"
+        "transport_rule_label" = " - Regla de Transporte: Agregar una regla de transporte para permitir correos de ATTACK Simulator"
+        "safe_senders_label" = " - Remitentes Seguros ({0}): {1}"
+        "safe_urls_label" = " - URLs Seguras ({0}): {1}"
+        "defender_ips_label" = " - Defender: Agregar las siguientes IPs a la lista de IPs permitidas ({0}): {1}"
+        "defender_email_domains_label" = " - Defender: Agregar los siguientes dominios de correo a la lista de permitidos ({0}): {1}"
+        "defender_landing_domains_label" = " - Defender: Agregar los siguientes dominios de destino a la lista de permitidos ({0}): {1}"
+        "review_confirm" = "Por favor revise la configuracion y confirme"
+
+        # Whitelist
+        "whitelist_intro" = "Este script agregara ATTACK Simulator a la lista blanca de Office 365. Este script combina los siguientes scripts: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1 y _defender-add.ps1. Aparecera una solicitud de inicio de sesion en breve."
+        "done_wait" = "Listo. Por favor espere 10 minutos para que la configuracion se propague."
+        "error_occurred" = "Ocurrio un error. Por favor intente de nuevo."
+
+        # Individual scripts
+        "safe_urls_add_intro" = "Este script agregara los dominios de ATTACK Simulator a la lista de URLs seguras. Aparecera una solicitud de inicio de sesion en breve."
+        "safe_urls_remove_intro" = "Este script eliminara los dominios de ATTACK Simulator de la lista de URLs seguras. Aparecera una solicitud de inicio de sesion en breve."
+        "safe_urls_check_intro" = "Este script verificara los dominios de ATTACK Simulator en la lista de URLs seguras. Aparecera una solicitud de inicio de sesion en breve."
+        "allowed_senders_add_intro" = "Este script agregara los dominios de ATTACK Simulator a la politica de filtro de spam predeterminada. Aparecera una solicitud de inicio de sesion en breve."
+        "allowed_senders_remove_intro" = "Este script eliminara los dominios de ATTACK Simulator de la politica de filtro de spam predeterminada. Aparecera una solicitud de inicio de sesion en breve."
+        "allowed_senders_check_intro" = "Este script verificara los dominios de ATTACK Simulator en la politica de filtro de spam predeterminada. Aparecera una solicitud de inicio de sesion en breve."
+        "defender_add_intro" = "Este script agregara la configuracion de ATTACK Simulator a Microsoft 365 Defender. Aparecera una solicitud de inicio de sesion en breve."
+        "defender_remove_intro" = "Este script eliminara la configuracion de ATTACK Simulator de Microsoft 365 Defender. Aparecera una solicitud de inicio de sesion en breve."
+        "defender_check_intro" = "Este script verificara la configuracion de ATTACK Simulator en Microsoft 365 Defender. Aparecera una solicitud de inicio de sesion en breve."
+        "transport_rule_add_intro" = "Este script agregara la regla de transporte de ATTACK Simulator. Aparecera una solicitud de inicio de sesion en breve."
+        "transport_rule_remove_intro" = "Este script eliminara la regla de transporte de ATTACK Simulator. Aparecera una solicitud de inicio de sesion en breve."
+        "transport_rule_check_intro" = "Este script verificara la regla de transporte de ATTACK Simulator. Aparecera una solicitud de inicio de sesion en breve."
+        "safe_senders_add_intro" = "Este script agregara los dominios de ATTACK Simulator a la lista de remitentes seguros para todos los buzones. Aparecera una solicitud de inicio de sesion en breve."
+        "safe_senders_remove_intro" = "Este script eliminara los dominios de ATTACK Simulator de la lista de remitentes seguros para todos los buzones. Aparecera una solicitud de inicio de sesion en breve."
+        "safe_senders_check_intro" = "Este script verificara si los dominios de ATTACK Simulator estan en la lista de remitentes seguros. Aparecera una solicitud de inicio de sesion en breve."
+
+        # Language selection
+        "select_language" = "Select language / Seleccione idioma / Selectati limba / Epilogi glossa / Choisissez la langue / Sprache waehlen:"
+        "language_options" = "1. English  2. Spanish  3. Romanian  4. Greek  5. French  6. German"
+        "invalid_selection" = "Seleccion invalida. Usando ingles."
+    }
+    "ro" = @{
+        # Prompt
+        "continue_prompt" = "[?] Doriti sa continuati? (Y/n)"
+        "script_stopped" = "Executia scriptului a fost oprita."
+
+        # Connect
+        "module_not_installed" = "Modulul ExchangeOnlineManagement nu este instalat."
+        "install_module_prompt" = "Doriti sa il instalati acum? (Y/n)"
+        "module_required" = "Modulul ExchangeOnlineManagement este necesar. Va rugam sa il instalati manual."
+
+        # Download
+        "data_downloaded" = "Datele au fost descarcate cu succes."
+        "download_failed" = "Eroare la descarcarea datelor de la {0}. Eroare: {1}"
+        "downloading_domains" = "Se descarca lista de domenii de la ATTACK Simulator..."
+        "downloading_ips" = "Se descarca lista de adrese IP de la ATTACK Simulator..."
+        "downloading_landing_domains" = "Se descarca lista de domenii de destinatie de la ATTACK Simulator..."
+
+        # Data/Custom
+        "custom_email_domains_prompt" = "[?] Doriti sa adaugati domenii de email personalizate? (Y/n)"
+        "custom_landing_domains_prompt" = "[?] Doriti sa adaugati domenii de destinatie personalizate? (Y/n)"
+        "enter_custom_email_domains" = "Va rugam introduceti domeniile de email personalizate."
+        "enter_custom_landing_domains" = "Va rugam introduceti domeniile paginilor de destinatie personalizate."
+        "enter_domains_comma_separated" = "Va rugam introduceti domeniile personalizate separate prin virgula."
+        "custom_domains_added" = "Domeniile personalizate au fost adaugate cu succes."
+        "invalid_domain_custom" = "Domeniu invalid: {0}"
+        "please_try_again" = "Va rugam incercati din nou."
+
+        # Safe URLs
+        "url_already_exists" = "{0} exista deja in lista de URL-uri sigure."
+        "adding_url" = "Se adauga {0} in lista de URL-uri sigure."
+        "removing_url" = "Se elimina {0} din lista de URL-uri sigure."
+        "urls_in_list" = "Urmatoarele URL-uri sunt in lista de URL-uri sigure:"
+
+        # Defender
+        "updated_connection_filter" = "Politica de filtrare a conexiunii implicita a fost actualizata cu noile IP-uri permise."
+        "no_connection_filter" = "Nu s-a gasit politica de filtrare a conexiunii implicita."
+        "removed_ips_connection_filter" = "IP-urile ATTACK Simulator au fost eliminate din politica de filtrare a conexiunii implicita."
+        "missing_ips" = "Urmatoarele adrese IP lipsesc din politica de filtrare a conexiunii:"
+        "all_ips_added" = "Toate adresele IP sunt adaugate in politica de filtrare a conexiunii."
+        "existing_simulation_found" = "Simulare existenta gasita. Se actualizeaza..."
+        "no_changes_detected" = "Nu s-au detectat modificari. Se omite..."
+        "added_ips_domains" = "S-au adaugat {0} IP-uri noi si {1} domenii noi in configuratia de simulare phishing terta parte."
+        "removed_ips_domains" = "S-au eliminat {0} IP-uri si {1} domenii din configuratia de simulare phishing terta parte."
+        "updated_phishing_simulation" = "Configuratia de simulare phishing terta parte a fost actualizata cu succes."
+        "no_simulation_found" = "Nu s-a gasit simulare existenta. Se creeaza configuratie noua..."
+        "added_phishing_simulation" = "Configuratia noua de simulare phishing terta parte a fost adaugata cu succes."
+        "removed_phishing_simulation" = "Configuratia de simulare phishing terta parte a fost eliminata cu succes."
+        "failed_remove_phishing_simulation" = "Eroare la eliminarea configuratiei de simulare phishing terta parte: {0}"
+        "no_existing_simulation" = "Nu s-a gasit simulare existenta."
+        "checking_updates" = "Simulare existenta gasita. Se verifica actualizarile..."
+        "missing_domains_simulation" = "S-au gasit domenii lipsa in configuratia de simulare:"
+        "extra_domains_simulation" = "S-au gasit domenii suplimentare in configuratia de simulare:"
+        "all_domains_up_to_date" = "Toate domeniile de email sunt actualizate."
+        "missing_ips_simulation" = "S-au gasit IP-uri lipsa in configuratia de simulare:"
+        "extra_ips_simulation" = "S-au gasit IP-uri suplimentare in configuratia de simulare:"
+        "all_ips_up_to_date" = "Toate IP-urile sunt actualizate."
+        "adding_defender_settings" = "Se adauga setarile ATTACK Simulator in Microsoft 365 Defender..."
+        "removing_defender_settings" = "Se elimina setarile ATTACK Simulator din Microsoft 365 Defender..."
+        "checking_defender_settings" = "Se verifica setarile ATTACK Simulator in Microsoft 365 Defender..."
+
+        # Allowed Senders
+        "invalid_domain" = "Format de domeniu invalid: {0}"
+        "updated_antispam_policy" = "Politica antispam de intrare implicita a fost actualizata cu noile domenii permise."
+        "no_antispam_policy" = "Nu s-a gasit politica antispam de intrare implicita."
+        "removing_domains" = "Se elimina domeniile: {0}"
+        "unexpected_data_type" = "Tip de date neasteptat in AllowedSenderDomains"
+        "missing_domains_antispam" = "Urmatoarele domenii de email lipsesc din politica antispam de intrare:"
+        "all_domains_added" = "Toate domeniile necesare sunt adaugate in politica antispam de intrare."
+
+        # Transport Rule
+        "creating_transport_rule" = "Se creeaza regula de transport '{0}'..."
+        "transport_rule_created" = "Regula de transport '{0}' a fost creata."
+        "transport_rule_exists" = "Regula de transport '{0}' exista deja."
+        "failed_create_transport_rule" = "Eroare la crearea regulii de transport '{0}': {1}"
+        "transport_rule_not_exist" = "Regula de transport '{0}' nu exista."
+        "transport_rule_exists_check" = "Regula de transport '{0}' exista."
+        "removing_transport_rule" = "Se elimina regula de transport '{0}'..."
+        "transport_rule_removed" = "Regula de transport '{0}' a fost eliminata."
+        "failed_remove_transport_rule" = "Eroare la eliminarea regulii de transport '{0}': {1}"
+
+        # Safe Senders
+        "domains_added_safe_senders" = "Urmatoarele domenii au fost adaugate in lista de expeditori siguri pentru {0}: {1}"
+        "failed_update_safe_senders" = "Eroare la actualizarea expeditorilor siguri pentru {0}: {1}"
+        "failed_retrieve_mailboxes" = "Eroare la obtinerea cutiilor postale: {0}"
+        "enter_email_check" = "Introduceti o adresa de email pentru a verifica daca are configuratia corecta de expeditori siguri."
+        "email_prompt" = "Adresa de email (sau apasati enter pentru a folosi una aleatoare din contul dvs)"
+        "using_email" = "Se foloseste adresa de email: {0}"
+        "invalid_email" = "Adresa de email invalida: {0}"
+        "safe_sender_config_for" = "Configuratia expeditorilor siguri pentru {0} este:"
+        "safe_sender_config_complete" = "Configuratia expeditorilor siguri pentru {0}."
+        "domains_removed_safe_senders" = "Urmatoarele domenii au fost eliminate din lista de expeditori siguri pentru {0}: {1}"
+
+        # Review
+        "script_will_add" = "Scriptul va adauga urmatoarele setari:"
+        "allowed_senders_label" = " - Expeditori Permisi ({0}): {1}"
+        "transport_rule_label" = " - Regula de Transport: Adaugare regula de transport pentru a permite emailuri de la ATTACK Simulator"
+        "safe_senders_label" = " - Expeditori Siguri ({0}): {1}"
+        "safe_urls_label" = " - URL-uri Sigure ({0}): {1}"
+        "defender_ips_label" = " - Defender: Adaugare urmatoarele IP-uri in lista de IP-uri permise ({0}): {1}"
+        "defender_email_domains_label" = " - Defender: Adaugare urmatoarele domenii de email in lista de permise ({0}): {1}"
+        "defender_landing_domains_label" = " - Defender: Adaugare urmatoarele domenii de destinatie in lista de permise ({0}): {1}"
+        "review_confirm" = "Va rugam sa revizuiti setarile si sa confirmati"
+
+        # Whitelist
+        "whitelist_intro" = "Acest script va adauga ATTACK Simulator in lista alba Office 365. Acest script combina urmatoarele scripturi: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1 si _defender-add.ps1. O cerere de autentificare va aparea in curand."
+        "done_wait" = "Gata. Va rugam asteptati 10 minute pentru propagarea setarilor."
+        "error_occurred" = "A aparut o eroare. Va rugam incercati din nou."
+
+        # Individual scripts
+        "safe_urls_add_intro" = "Acest script va adauga domeniile ATTACK Simulator in lista de URL-uri sigure. O cerere de autentificare va aparea in curand."
+        "safe_urls_remove_intro" = "Acest script va elimina domeniile ATTACK Simulator din lista de URL-uri sigure. O cerere de autentificare va aparea in curand."
+        "safe_urls_check_intro" = "Acest script va verifica domeniile ATTACK Simulator in lista de URL-uri sigure. O cerere de autentificare va aparea in curand."
+        "allowed_senders_add_intro" = "Acest script va adauga domeniile ATTACK Simulator in politica implicita de filtrare spam. O cerere de autentificare va aparea in curand."
+        "allowed_senders_remove_intro" = "Acest script va elimina domeniile ATTACK Simulator din politica implicita de filtrare spam. O cerere de autentificare va aparea in curand."
+        "allowed_senders_check_intro" = "Acest script va verifica domeniile ATTACK Simulator in politica implicita de filtrare spam. O cerere de autentificare va aparea in curand."
+        "defender_add_intro" = "Acest script va adauga setarile ATTACK Simulator in Microsoft 365 Defender. O cerere de autentificare va aparea in curand."
+        "defender_remove_intro" = "Acest script va elimina setarile ATTACK Simulator din Microsoft 365 Defender. O cerere de autentificare va aparea in curand."
+        "defender_check_intro" = "Acest script va verifica setarile ATTACK Simulator in Microsoft 365 Defender. O cerere de autentificare va aparea in curand."
+        "transport_rule_add_intro" = "Acest script va adauga regula de transport ATTACK Simulator. O cerere de autentificare va aparea in curand."
+        "transport_rule_remove_intro" = "Acest script va elimina regula de transport ATTACK Simulator. O cerere de autentificare va aparea in curand."
+        "transport_rule_check_intro" = "Acest script va verifica regula de transport ATTACK Simulator. O cerere de autentificare va aparea in curand."
+        "safe_senders_add_intro" = "Acest script va adauga domeniile ATTACK Simulator in lista de expeditori siguri pentru toate cutiile postale. O cerere de autentificare va aparea in curand."
+        "safe_senders_remove_intro" = "Acest script va elimina domeniile ATTACK Simulator din lista de expeditori siguri pentru toate cutiile postale. O cerere de autentificare va aparea in curand."
+        "safe_senders_check_intro" = "Acest script va verifica daca domeniile ATTACK Simulator sunt in lista de expeditori siguri. O cerere de autentificare va aparea in curand."
+
+        # Language selection
+        "select_language" = "Select language / Seleccione idioma / Selectati limba / Epilogi glossa / Choisissez la langue / Sprache waehlen:"
+        "language_options" = "1. English  2. Spanish  3. Romanian  4. Greek  5. French  6. German"
+        "invalid_selection" = "Selectie invalida. Se foloseste engleza."
+    }
+    "el" = @{
+        # Prompt
+        "continue_prompt" = "[?] Thelete na synechisete? (Y/n)"
+        "script_stopped" = "I ektelesi tou script stamatise."
+
+        # Connect
+        "module_not_installed" = "To arthro ExchangeOnlineManagement den einai egkatestimeno."
+        "install_module_prompt" = "Thelete na to egkatastisete tora? (Y/n)"
+        "module_required" = "To arthro ExchangeOnlineManagement einai aparaitito. Parakalw egkatastiste to cheirokinta."
+
+        # Download
+        "data_downloaded" = "Ta dedomena katevikan me epitychia."
+        "download_failed" = "Apotychian i lipsi dedomenon apo {0}. Sfalma: {1}"
+        "downloading_domains" = "Lipsi listas domains apo to ATTACK Simulator..."
+        "downloading_ips" = "Lipsi listas diefthynseon IP apo to ATTACK Simulator..."
+        "downloading_landing_domains" = "Lipsi listas domains proorismon apo to ATTACK Simulator..."
+
+        # Data/Custom
+        "custom_email_domains_prompt" = "[?] Thelete na prosthesete prosarmosyena domains email? (Y/n)"
+        "custom_landing_domains_prompt" = "[?] Thelete na prosthesete prosarmosyena domains proorismon? (Y/n)"
+        "enter_custom_email_domains" = "Parakalw pliktrologiste ta prosarmosyena domains email sas."
+        "enter_custom_landing_domains" = "Parakalw pliktrologiste ta prosarmosyena domains selidon proorismon sas."
+        "enter_domains_comma_separated" = "Parakalw eisagete ta prosarmosyena domains chorismena me kommata."
+        "custom_domains_added" = "Ta prosarmosyena domains prostethikan me epitychia."
+        "invalid_domain_custom" = "Mi egkyro domain: {0}"
+        "please_try_again" = "Parakalw prospathiste xana."
+
+        # Safe URLs
+        "url_already_exists" = "{0} yparchi idi sti lista asfalon URL."
+        "adding_url" = "Prostithete {0} sti lista asfalon URL."
+        "removing_url" = "Afaireitai {0} apo ti lista asfalon URL."
+        "urls_in_list" = "Ta akolutha URL einai sti lista asfalon URL:"
+
+        # Defender
+        "updated_connection_filter" = "I proepilegmeni politiki filtrou syndesis enimerothike me tis nees epitrepomenes IP."
+        "no_connection_filter" = "Den vrethike proepilegmeni politiki filtrou syndesis."
+        "removed_ips_connection_filter" = "Oi IP tou ATTACK Simulator afairethikan apo tin proepilegmeni politiki filtrou syndesis."
+        "missing_ips" = "Oi akoluthes diefthynseis IP leipoun apo tin politiki filtrou syndesis:"
+        "all_ips_added" = "Oles oi diefthynseis IP echoun prostethei stin politiki filtrou syndesis."
+        "existing_simulation_found" = "Vrethike yparkousa prosomoiosi. Enimerosi..."
+        "no_changes_detected" = "Den anichneuthikan allages. Paraleipsi..."
+        "added_ips_domains" = "Prostethikan {0} nees IP kai {1} nea domains stin diamorfosi prosomoiosis phishing tritou merous."
+        "removed_ips_domains" = "Afairethikan {0} IP kai {1} domains apo tin diamorfosi prosomoiosis phishing tritou merous."
+        "updated_phishing_simulation" = "I diamorfosi prosomoiosis phishing tritou merous enimerothike me epitychia."
+        "no_simulation_found" = "Den vrethike yparkousa prosomoiosi. Dimiourgia neas diamorfosis..."
+        "added_phishing_simulation" = "I nea diamorfosi prosomoiosis phishing tritou merous prostethike me epitychia."
+        "removed_phishing_simulation" = "I diamorfosi prosomoiosis phishing tritou merous afairethike me epitychia."
+        "failed_remove_phishing_simulation" = "Apotychian i afairesi tis diamorfosis prosomoiosis phishing tritou merous: {0}"
+        "no_existing_simulation" = "Den vrethike yparkousa prosomoiosi."
+        "checking_updates" = "Vrethike yparkousa prosomoiosi. Elegchos enimerseon..."
+        "missing_domains_simulation" = "Vrethikan domains pou leipoun sti diamorfosi prosomoiosis:"
+        "extra_domains_simulation" = "Vrethikan epiprotheata domains sti diamorfosi prosomoiosis:"
+        "all_domains_up_to_date" = "Ola ta domains email einai enimeromena."
+        "missing_ips_simulation" = "Vrethikan IP pou leipoun sti diamorfosi prosomoiosis:"
+        "extra_ips_simulation" = "Vrethikan epiprothetes IP sti diamorfosi prosomoiosis:"
+        "all_ips_up_to_date" = "Oles oi IP einai enimeromenoi."
+        "adding_defender_settings" = "Prostithentai oi rythmiseis ATTACK Simulator sto Microsoft 365 Defender..."
+        "removing_defender_settings" = "Afairountai oi rythmiseis ATTACK Simulator apo to Microsoft 365 Defender..."
+        "checking_defender_settings" = "Elegchos rythmiseon ATTACK Simulator sto Microsoft 365 Defender..."
+
+        # Allowed Senders
+        "invalid_domain" = "Mi egkyri morfi domain: {0}"
+        "updated_antispam_policy" = "I proepilegmeni politiki antispam eiserchomonon enimerothike me ta nea epitrepomena domains."
+        "no_antispam_policy" = "Den vrethike proepilegmeni politiki antispam eiserchomonon."
+        "removing_domains" = "Afairountai ta domains: {0}"
+        "unexpected_data_type" = "Mi anamenomenos typos dedomenon sto AllowedSenderDomains"
+        "missing_domains_antispam" = "Ta akoloutha domains email leipoun apo tin politiki antispam eiserchomonon:"
+        "all_domains_added" = "Ola ta apaitoumena domains echoun prostethei stin politiki antispam eiserchomonon."
+
+        # Transport Rule
+        "creating_transport_rule" = "Dimiourgeitai o kanonas metaforas '{0}'..."
+        "transport_rule_created" = "O kanonas metaforas '{0}' dimiourgithike."
+        "transport_rule_exists" = "O kanonas metaforas '{0}' yparchi idi."
+        "failed_create_transport_rule" = "Apotychian i dimiourgia tou kanona metaforas '{0}': {1}"
+        "transport_rule_not_exist" = "O kanonas metaforas '{0}' den yparchi."
+        "transport_rule_exists_check" = "O kanonas metaforas '{0}' yparchi."
+        "removing_transport_rule" = "Afaireitai o kanonas metaforas '{0}'..."
+        "transport_rule_removed" = "O kanonas metaforas '{0}' afairethike."
+        "failed_remove_transport_rule" = "Apotychian i afairesi tou kanona metaforas '{0}': {1}"
+
+        # Safe Senders
+        "domains_added_safe_senders" = "Ta akoloutha domains prostethikan sti lista asfalon apostoleon gia {0}: {1}"
+        "failed_update_safe_senders" = "Apotychian i enimerosi asfalon apostoleon gia {0}: {1}"
+        "failed_retrieve_mailboxes" = "Apotychian i anaktisi grammatokivotion: {0}"
+        "enter_email_check" = "Pliktrologiste mia diefthynsi email gia na elegxete an echei ti sosti diamorfosi asfalon apostoleon."
+        "email_prompt" = "Diefthynsi email (i patiste enter gia na chrisimpoiisete mia tychaia apo to logariasmo sas)"
+        "using_email" = "Chrisimopoieitai i diefthynsi email: {0}"
+        "invalid_email" = "Mi egkyri diefthynsi email: {0}"
+        "safe_sender_config_for" = "I diamorfosi asfalon apostoleon gia {0} einai:"
+        "safe_sender_config_complete" = "Diamorfosi asfalon apostoleon gia {0}."
+        "domains_removed_safe_senders" = "Ta akoloutha domains afairethikan apo ti lista asfalon apostoleon gia {0}: {1}"
+
+        # Review
+        "script_will_add" = "To script tha prosthesei tis akoulouthes rythmiseis:"
+        "allowed_senders_label" = " - Epitrepomenoi Apostoleis ({0}): {1}"
+        "transport_rule_label" = " - Kanonas Metaforas: Prosthiki kanona metaforas gia na epitrepei ta emails apo to ATTACK Simulator"
+        "safe_senders_label" = " - Asfaleis Apostoleis ({0}): {1}"
+        "safe_urls_label" = " - Asfaleis URL ({0}): {1}"
+        "defender_ips_label" = " - Defender: Prosthiki ton akolouthon IP sti lista epitrepomonon IP ({0}): {1}"
+        "defender_email_domains_label" = " - Defender: Prosthiki ton akolouthon domains email sti lista epitrepomonon ({0}): {1}"
+        "defender_landing_domains_label" = " - Defender: Prosthiki ton akolouthon domains proorismon sti lista epitrepomonon ({0}): {1}"
+        "review_confirm" = "Parakalw elegxte tis rythmiseis kai epibebaioste"
+
+        # Whitelist
+        "whitelist_intro" = "Afto to script tha prosthesei to ATTACK Simulator sti leuki lista tou Office 365. Afto to script syndyazi ta akoloutha scripts: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1 kai _defender-add.ps1. Mia aitisi syndesis tha emfanistei syntoma."
+        "done_wait" = "Oloklirothike. Parakalw permenete 10 lepta gia na diadothoun oi rythmiseis."
+        "error_occurred" = "Parousiasti sfalma. Parakalw prospathiste xana."
+
+        # Individual scripts
+        "safe_urls_add_intro" = "Afto to script tha prosthesei ta domains tou ATTACK Simulator sti lista asfalon URL. Mia aitisi syndesis tha emfanistei syntoma."
+        "safe_urls_remove_intro" = "Afto to script tha afairesei ta domains tou ATTACK Simulator apo ti lista asfalon URL. Mia aitisi syndesis tha emfanistei syntoma."
+        "safe_urls_check_intro" = "Afto to script tha elegxei ta domains tou ATTACK Simulator sti lista asfalon URL. Mia aitisi syndesis tha emfanistei syntoma."
+        "allowed_senders_add_intro" = "Afto to script tha prosthesei ta domains tou ATTACK Simulator stin proepilegmeni politiki filtrou spam. Mia aitisi syndesis tha emfanistei syntoma."
+        "allowed_senders_remove_intro" = "Afto to script tha afairesei ta domains tou ATTACK Simulator apo tin proepilegmeni politiki filtrou spam. Mia aitisi syndesis tha emfanistei syntoma."
+        "allowed_senders_check_intro" = "Afto to script tha elegxei ta domains tou ATTACK Simulator stin proepilegmeni politiki filtrou spam. Mia aitisi syndesis tha emfanistei syntoma."
+        "defender_add_intro" = "Afto to script tha prosthesei tis rythmiseis tou ATTACK Simulator sto Microsoft 365 Defender. Mia aitisi syndesis tha emfanistei syntoma."
+        "defender_remove_intro" = "Afto to script tha afairesei tis rythmiseis tou ATTACK Simulator apo to Microsoft 365 Defender. Mia aitisi syndesis tha emfanistei syntoma."
+        "defender_check_intro" = "Afto to script tha elegxei tis rythmiseis tou ATTACK Simulator sto Microsoft 365 Defender. Mia aitisi syndesis tha emfanistei syntoma."
+        "transport_rule_add_intro" = "Afto to script tha prosthesei ton kanona metaforas tou ATTACK Simulator. Mia aitisi syndesis tha emfanistei syntoma."
+        "transport_rule_remove_intro" = "Afto to script tha afairesei ton kanona metaforas tou ATTACK Simulator. Mia aitisi syndesis tha emfanistei syntoma."
+        "transport_rule_check_intro" = "Afto to script tha elegxei ton kanona metaforas tou ATTACK Simulator. Mia aitisi syndesis tha emfanistei syntoma."
+        "safe_senders_add_intro" = "Afto to script tha prosthesei ta domains tou ATTACK Simulator sti lista asfalon apostoleon gia ola ta grammatokivotia. Mia aitisi syndesis tha emfanistei syntoma."
+        "safe_senders_remove_intro" = "Afto to script tha afairesei ta domains tou ATTACK Simulator apo ti lista asfalon apostoleon gia ola ta grammatokivotia. Mia aitisi syndesis tha emfanistei syntoma."
+        "safe_senders_check_intro" = "Afto to script tha elegxei an ta domains tou ATTACK Simulator einai sti lista asfalon apostoleon. Mia aitisi syndesis tha emfanistei syntoma."
+
+        # Language selection
+        "select_language" = "Select language / Seleccione idioma / Selectati limba / Epilogi glossa / Choisissez la langue / Sprache waehlen:"
+        "language_options" = "1. English  2. Spanish  3. Romanian  4. Greek  5. French  6. German"
+        "invalid_selection" = "Mi egkyri epilogi. Chrisimopoieitai Agglika."
+    }
+    "fr" = @{
+        # Prompt
+        "continue_prompt" = "[?] Voulez-vous continuer? (Y/n)"
+        "script_stopped" = "Execution du script arretee."
+
+        # Connect
+        "module_not_installed" = "Le module ExchangeOnlineManagement n'est pas installe."
+        "install_module_prompt" = "Voulez-vous l'installer maintenant? (Y/n)"
+        "module_required" = "Le module ExchangeOnlineManagement est requis. Veuillez l'installer manuellement."
+
+        # Download
+        "data_downloaded" = "Donnees telechargees avec succes."
+        "download_failed" = "Echec du telechargement des donnees depuis {0}. Erreur: {1}"
+        "downloading_domains" = "Telechargement de la liste des domaines depuis ATTACK Simulator..."
+        "downloading_ips" = "Telechargement de la liste des adresses IP depuis ATTACK Simulator..."
+        "downloading_landing_domains" = "Telechargement de la liste des domaines de destination depuis ATTACK Simulator..."
+
+        # Data/Custom
+        "custom_email_domains_prompt" = "[?] Souhaitez-vous ajouter des domaines email personnalises? (Y/n)"
+        "custom_landing_domains_prompt" = "[?] Souhaitez-vous ajouter des domaines de destination personnalises? (Y/n)"
+        "enter_custom_email_domains" = "Veuillez saisir vos domaines email personnalises."
+        "enter_custom_landing_domains" = "Veuillez saisir vos domaines de pages de destination personnalises."
+        "enter_domains_comma_separated" = "Veuillez entrer les domaines personnalises separes par des virgules."
+        "custom_domains_added" = "Domaines personnalises ajoutes avec succes."
+        "invalid_domain_custom" = "Domaine invalide: {0}"
+        "please_try_again" = "Veuillez reessayer."
+
+        # Safe URLs
+        "url_already_exists" = "{0} existe deja dans la liste des URLs securisees."
+        "adding_url" = "Ajout de {0} a la liste des URLs securisees."
+        "removing_url" = "Suppression de {0} de la liste des URLs securisees."
+        "urls_in_list" = "Les URLs suivantes sont dans la liste des URLs securisees:"
+
+        # Defender
+        "updated_connection_filter" = "La politique de filtre de connexion par defaut a ete mise a jour avec les nouvelles IP autorisees."
+        "no_connection_filter" = "Aucune politique de filtre de connexion par defaut trouvee."
+        "removed_ips_connection_filter" = "Les IP d'ATTACK Simulator ont ete supprimees de la politique de filtre de connexion par defaut."
+        "missing_ips" = "Les adresses IP suivantes sont manquantes dans la politique de filtre de connexion:"
+        "all_ips_added" = "Toutes les adresses IP sont ajoutees a la politique de filtre de connexion."
+        "existing_simulation_found" = "Simulation existante trouvee. Mise a jour..."
+        "no_changes_detected" = "Aucun changement detecte. Passage..."
+        "added_ips_domains" = "Ajout de {0} nouvelles IP et {1} nouveaux domaines a la configuration de simulation de phishing tierce."
+        "removed_ips_domains" = "Suppression de {0} IP et {1} domaines de la configuration de simulation de phishing tierce."
+        "updated_phishing_simulation" = "Configuration de simulation de phishing tierce mise a jour avec succes."
+        "no_simulation_found" = "Aucune simulation existante trouvee. Creation d'une nouvelle configuration..."
+        "added_phishing_simulation" = "Nouvelle configuration de simulation de phishing tierce ajoutee avec succes."
+        "removed_phishing_simulation" = "Configuration de simulation de phishing tierce supprimee avec succes."
+        "failed_remove_phishing_simulation" = "Echec de la suppression de la configuration de simulation de phishing tierce: {0}"
+        "no_existing_simulation" = "Aucune simulation existante trouvee."
+        "checking_updates" = "Simulation existante trouvee. Verification des mises a jour..."
+        "missing_domains_simulation" = "Domaines manquants trouves dans la configuration de simulation:"
+        "extra_domains_simulation" = "Domaines supplementaires trouves dans la configuration de simulation:"
+        "all_domains_up_to_date" = "Tous les domaines email sont a jour."
+        "missing_ips_simulation" = "IP manquantes trouvees dans la configuration de simulation:"
+        "extra_ips_simulation" = "IP supplementaires trouvees dans la configuration de simulation:"
+        "all_ips_up_to_date" = "Toutes les IP sont a jour."
+        "adding_defender_settings" = "Ajout des parametres ATTACK Simulator dans Microsoft 365 Defender..."
+        "removing_defender_settings" = "Suppression des parametres ATTACK Simulator de Microsoft 365 Defender..."
+        "checking_defender_settings" = "Verification des parametres ATTACK Simulator dans Microsoft 365 Defender..."
+
+        # Allowed Senders
+        "invalid_domain" = "Format de domaine invalide: {0}"
+        "updated_antispam_policy" = "La politique antispam entrante par defaut a ete mise a jour avec les nouveaux domaines autorises."
+        "no_antispam_policy" = "Aucune politique antispam entrante par defaut trouvee."
+        "removing_domains" = "Suppression des domaines: {0}"
+        "unexpected_data_type" = "Type de donnees inattendu dans AllowedSenderDomains"
+        "missing_domains_antispam" = "Les domaines email suivants sont manquants dans la politique antispam entrante:"
+        "all_domains_added" = "Tous les domaines requis sont ajoutes a la politique antispam entrante."
+
+        # Transport Rule
+        "creating_transport_rule" = "Creation de la regle de transport '{0}'..."
+        "transport_rule_created" = "La regle de transport '{0}' a ete creee."
+        "transport_rule_exists" = "La regle de transport '{0}' existe deja."
+        "failed_create_transport_rule" = "Echec de la creation de la regle de transport '{0}': {1}"
+        "transport_rule_not_exist" = "La regle de transport '{0}' n'existe pas."
+        "transport_rule_exists_check" = "La regle de transport '{0}' existe."
+        "removing_transport_rule" = "Suppression de la regle de transport '{0}'..."
+        "transport_rule_removed" = "La regle de transport '{0}' a ete supprimee."
+        "failed_remove_transport_rule" = "Echec de la suppression de la regle de transport '{0}': {1}"
+
+        # Safe Senders
+        "domains_added_safe_senders" = "Les domaines suivants ont ete ajoutes a la liste des expediteurs surs pour {0}: {1}"
+        "failed_update_safe_senders" = "Echec de la mise a jour des expediteurs surs pour {0}: {1}"
+        "failed_retrieve_mailboxes" = "Echec de la recuperation des boites aux lettres: {0}"
+        "enter_email_check" = "Saisissez une adresse email pour verifier si elle a la bonne configuration d'expediteurs surs."
+        "email_prompt" = "Adresse email (ou appuyez sur entree pour en utiliser une aleatoire de votre compte)"
+        "using_email" = "Utilisation de l'adresse email: {0}"
+        "invalid_email" = "Adresse email invalide: {0}"
+        "safe_sender_config_for" = "La configuration des expediteurs surs pour {0} est:"
+        "safe_sender_config_complete" = "Configuration des expediteurs surs pour {0}."
+        "domains_removed_safe_senders" = "Les domaines suivants ont ete supprimes de la liste des expediteurs surs pour {0}: {1}"
+
+        # Review
+        "script_will_add" = "Le script ajoutera les parametres suivants:"
+        "allowed_senders_label" = " - Expediteurs Autorises ({0}): {1}"
+        "transport_rule_label" = " - Regle de Transport: Ajouter une regle de transport pour autoriser les emails d'ATTACK Simulator"
+        "safe_senders_label" = " - Expediteurs Surs ({0}): {1}"
+        "safe_urls_label" = " - URLs Securisees ({0}): {1}"
+        "defender_ips_label" = " - Defender: Ajouter les IP suivantes a la liste des IP autorisees ({0}): {1}"
+        "defender_email_domains_label" = " - Defender: Ajouter les domaines email suivants a la liste des autorises ({0}): {1}"
+        "defender_landing_domains_label" = " - Defender: Ajouter les domaines de destination suivants a la liste des autorises ({0}): {1}"
+        "review_confirm" = "Veuillez verifier les parametres et confirmer"
+
+        # Whitelist
+        "whitelist_intro" = "Ce script ajoutera ATTACK Simulator a la liste blanche d'Office 365. Ce script combine les scripts suivants: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1 et _defender-add.ps1. Une invite de connexion apparaitra sous peu."
+        "done_wait" = "Termine. Veuillez patienter 10 minutes pour que les parametres soient propages."
+        "error_occurred" = "Une erreur s'est produite. Veuillez reessayer."
+
+        # Individual scripts
+        "safe_urls_add_intro" = "Ce script ajoutera les domaines ATTACK Simulator a la liste des URLs securisees. Une invite de connexion apparaitra sous peu."
+        "safe_urls_remove_intro" = "Ce script supprimera les domaines ATTACK Simulator de la liste des URLs securisees. Une invite de connexion apparaitra sous peu."
+        "safe_urls_check_intro" = "Ce script verifiera les domaines ATTACK Simulator dans la liste des URLs securisees. Une invite de connexion apparaitra sous peu."
+        "allowed_senders_add_intro" = "Ce script ajoutera les domaines ATTACK Simulator a la politique de filtre antispam par defaut. Une invite de connexion apparaitra sous peu."
+        "allowed_senders_remove_intro" = "Ce script supprimera les domaines ATTACK Simulator de la politique de filtre antispam par defaut. Une invite de connexion apparaitra sous peu."
+        "allowed_senders_check_intro" = "Ce script verifiera les domaines ATTACK Simulator dans la politique de filtre antispam par defaut. Une invite de connexion apparaitra sous peu."
+        "defender_add_intro" = "Ce script ajoutera les parametres ATTACK Simulator a Microsoft 365 Defender. Une invite de connexion apparaitra sous peu."
+        "defender_remove_intro" = "Ce script supprimera les parametres ATTACK Simulator de Microsoft 365 Defender. Une invite de connexion apparaitra sous peu."
+        "defender_check_intro" = "Ce script verifiera les parametres ATTACK Simulator dans Microsoft 365 Defender. Une invite de connexion apparaitra sous peu."
+        "transport_rule_add_intro" = "Ce script ajoutera la regle de transport ATTACK Simulator. Une invite de connexion apparaitra sous peu."
+        "transport_rule_remove_intro" = "Ce script supprimera la regle de transport ATTACK Simulator. Une invite de connexion apparaitra sous peu."
+        "transport_rule_check_intro" = "Ce script verifiera la regle de transport ATTACK Simulator. Une invite de connexion apparaitra sous peu."
+        "safe_senders_add_intro" = "Ce script ajoutera les domaines ATTACK Simulator a la liste des expediteurs surs pour toutes les boites aux lettres. Une invite de connexion apparaitra sous peu."
+        "safe_senders_remove_intro" = "Ce script supprimera les domaines ATTACK Simulator de la liste des expediteurs surs pour toutes les boites aux lettres. Une invite de connexion apparaitra sous peu."
+        "safe_senders_check_intro" = "Ce script verifiera si les domaines ATTACK Simulator sont dans la liste des expediteurs surs. Une invite de connexion apparaitra sous peu."
+
+        # Language selection
+        "select_language" = "Select language / Seleccione idioma / Selectati limba / Epilogi glossa / Choisissez la langue / Sprache waehlen:"
+        "language_options" = "1. English  2. Spanish  3. Romanian  4. Greek  5. French  6. German"
+        "invalid_selection" = "Selection invalide. Utilisation de l'anglais."
+    }
+    "de" = @{
+        # Prompt
+        "continue_prompt" = "[?] Moechten Sie fortfahren? (Y/n)"
+        "script_stopped" = "Skriptausfuehrung gestoppt."
+
+        # Connect
+        "module_not_installed" = "Das Modul ExchangeOnlineManagement ist nicht installiert."
+        "install_module_prompt" = "Moechten Sie es jetzt installieren? (Y/n)"
+        "module_required" = "Das Modul ExchangeOnlineManagement ist erforderlich. Bitte installieren Sie es manuell."
+
+        # Download
+        "data_downloaded" = "Daten erfolgreich heruntergeladen."
+        "download_failed" = "Fehler beim Herunterladen der Daten von {0}. Fehler: {1}"
+        "downloading_domains" = "Liste der Domains von ATTACK Simulator wird heruntergeladen..."
+        "downloading_ips" = "Liste der IP-Adressen von ATTACK Simulator wird heruntergeladen..."
+        "downloading_landing_domains" = "Liste der Ziel-Domains von ATTACK Simulator wird heruntergeladen..."
+
+        # Data/Custom
+        "custom_email_domains_prompt" = "[?] Moechten Sie benutzerdefinierte E-Mail-Domains hinzufuegen? (Y/n)"
+        "custom_landing_domains_prompt" = "[?] Moechten Sie benutzerdefinierte Ziel-Domains hinzufuegen? (Y/n)"
+        "enter_custom_email_domains" = "Bitte geben Sie Ihre benutzerdefinierten E-Mail-Domains ein."
+        "enter_custom_landing_domains" = "Bitte geben Sie Ihre benutzerdefinierten Zielseiten-Domains ein."
+        "enter_domains_comma_separated" = "Bitte geben Sie die benutzerdefinierten Domains durch Kommas getrennt ein."
+        "custom_domains_added" = "Benutzerdefinierte Domains erfolgreich hinzugefuegt."
+        "invalid_domain_custom" = "Ungueltige Domain: {0}"
+        "please_try_again" = "Bitte versuchen Sie es erneut."
+
+        # Safe URLs
+        "url_already_exists" = "{0} existiert bereits in der Liste sicherer URLs."
+        "adding_url" = "{0} wird zur Liste sicherer URLs hinzugefuegt."
+        "removing_url" = "{0} wird aus der Liste sicherer URLs entfernt."
+        "urls_in_list" = "Die folgenden URLs befinden sich in der Liste sicherer URLs:"
+
+        # Defender
+        "updated_connection_filter" = "Die Standard-Verbindungsfilterrichtlinie wurde mit den neuen erlaubten IPs aktualisiert."
+        "no_connection_filter" = "Keine Standard-Verbindungsfilterrichtlinie gefunden."
+        "removed_ips_connection_filter" = "Die ATTACK Simulator IPs wurden aus der Standard-Verbindungsfilterrichtlinie entfernt."
+        "missing_ips" = "Die folgenden IP-Adressen fehlen in der Verbindungsfilterrichtlinie:"
+        "all_ips_added" = "Alle IP-Adressen sind zur Verbindungsfilterrichtlinie hinzugefuegt."
+        "existing_simulation_found" = "Bestehende Simulation gefunden. Aktualisierung..."
+        "no_changes_detected" = "Keine Aenderungen erkannt. Ueberspringe..."
+        "added_ips_domains" = "{0} neue IPs und {1} neue Domains zur Drittanbieter-Phishing-Simulationskonfiguration hinzugefuegt."
+        "removed_ips_domains" = "{0} IPs und {1} Domains aus der Drittanbieter-Phishing-Simulationskonfiguration entfernt."
+        "updated_phishing_simulation" = "Drittanbieter-Phishing-Simulationskonfiguration erfolgreich aktualisiert."
+        "no_simulation_found" = "Keine bestehende Simulation gefunden. Neue Konfiguration wird erstellt..."
+        "added_phishing_simulation" = "Neue Drittanbieter-Phishing-Simulationskonfiguration erfolgreich hinzugefuegt."
+        "removed_phishing_simulation" = "Drittanbieter-Phishing-Simulationskonfiguration erfolgreich entfernt."
+        "failed_remove_phishing_simulation" = "Fehler beim Entfernen der Drittanbieter-Phishing-Simulationskonfiguration: {0}"
+        "no_existing_simulation" = "Keine bestehende Simulation gefunden."
+        "checking_updates" = "Bestehende Simulation gefunden. Pruefe auf Updates..."
+        "missing_domains_simulation" = "Fehlende Domains in der Simulationskonfiguration gefunden:"
+        "extra_domains_simulation" = "Zusaetzliche Domains in der Simulationskonfiguration gefunden:"
+        "all_domains_up_to_date" = "Alle E-Mail-Domains sind aktuell."
+        "missing_ips_simulation" = "Fehlende IPs in der Simulationskonfiguration gefunden:"
+        "extra_ips_simulation" = "Zusaetzliche IPs in der Simulationskonfiguration gefunden:"
+        "all_ips_up_to_date" = "Alle IPs sind aktuell."
+        "adding_defender_settings" = "ATTACK Simulator Einstellungen werden zu Microsoft 365 Defender hinzugefuegt..."
+        "removing_defender_settings" = "ATTACK Simulator Einstellungen werden aus Microsoft 365 Defender entfernt..."
+        "checking_defender_settings" = "ATTACK Simulator Einstellungen werden in Microsoft 365 Defender ueberprueft..."
+
+        # Allowed Senders
+        "invalid_domain" = "Ungueltiges Domainformat: {0}"
+        "updated_antispam_policy" = "Die Standard-Antispam-Eingangsrichtlinie wurde mit den neuen erlaubten Domains aktualisiert."
+        "no_antispam_policy" = "Keine Standard-Antispam-Eingangsrichtlinie gefunden."
+        "removing_domains" = "Domains werden entfernt: {0}"
+        "unexpected_data_type" = "Unerwarteter Datentyp in AllowedSenderDomains"
+        "missing_domains_antispam" = "Die folgenden E-Mail-Domains fehlen in der Antispam-Eingangsrichtlinie:"
+        "all_domains_added" = "Alle erforderlichen Domains sind zur Antispam-Eingangsrichtlinie hinzugefuegt."
+
+        # Transport Rule
+        "creating_transport_rule" = "Transportregel '{0}' wird erstellt..."
+        "transport_rule_created" = "Die Transportregel '{0}' wurde erstellt."
+        "transport_rule_exists" = "Die Transportregel '{0}' existiert bereits."
+        "failed_create_transport_rule" = "Fehler beim Erstellen der Transportregel '{0}': {1}"
+        "transport_rule_not_exist" = "Die Transportregel '{0}' existiert nicht."
+        "transport_rule_exists_check" = "Die Transportregel '{0}' existiert."
+        "removing_transport_rule" = "Transportregel '{0}' wird entfernt..."
+        "transport_rule_removed" = "Die Transportregel '{0}' wurde entfernt."
+        "failed_remove_transport_rule" = "Fehler beim Entfernen der Transportregel '{0}': {1}"
+
+        # Safe Senders
+        "domains_added_safe_senders" = "Die folgenden Domains wurden zur Liste sicherer Absender fuer {0} hinzugefuegt: {1}"
+        "failed_update_safe_senders" = "Fehler beim Aktualisieren sicherer Absender fuer {0}: {1}"
+        "failed_retrieve_mailboxes" = "Fehler beim Abrufen der Postfaecher: {0}"
+        "enter_email_check" = "Geben Sie eine E-Mail-Adresse ein, um zu pruefen, ob sie die richtige Konfiguration sicherer Absender hat."
+        "email_prompt" = "E-Mail-Adresse (oder druecken Sie Enter, um eine zufaellige aus Ihrem Konto zu verwenden)"
+        "using_email" = "Verwende E-Mail-Adresse: {0}"
+        "invalid_email" = "Ungueltige E-Mail-Adresse: {0}"
+        "safe_sender_config_for" = "Die Konfiguration sicherer Absender fuer {0} ist:"
+        "safe_sender_config_complete" = "Konfiguration sicherer Absender fuer {0}."
+        "domains_removed_safe_senders" = "Die folgenden Domains wurden aus der Liste sicherer Absender fuer {0} entfernt: {1}"
+
+        # Review
+        "script_will_add" = "Das Skript wird die folgenden Einstellungen hinzufuegen:"
+        "allowed_senders_label" = " - Erlaubte Absender ({0}): {1}"
+        "transport_rule_label" = " - Transportregel: Transportregel hinzufuegen, um E-Mails von ATTACK Simulator zu erlauben"
+        "safe_senders_label" = " - Sichere Absender ({0}): {1}"
+        "safe_urls_label" = " - Sichere URLs ({0}): {1}"
+        "defender_ips_label" = " - Defender: Folgende IPs zur IP-Erlaubnisliste hinzufuegen ({0}): {1}"
+        "defender_email_domains_label" = " - Defender: Folgende E-Mail-Domains zur Erlaubnisliste hinzufuegen ({0}): {1}"
+        "defender_landing_domains_label" = " - Defender: Folgende Ziel-Domains zur Erlaubnisliste hinzufuegen ({0}): {1}"
+        "review_confirm" = "Bitte ueberpruefen Sie die Einstellungen und bestaetigen Sie"
+
+        # Whitelist
+        "whitelist_intro" = "Dieses Skript wird ATTACK Simulator zur Office 365 Whitelist hinzufuegen. Dieses Skript kombiniert folgende Skripte: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1 und _defender-add.ps1. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "done_wait" = "Fertig. Bitte warten Sie 10 Minuten, bis die Einstellungen uebernommen wurden."
+        "error_occurred" = "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
+
+        # Individual scripts
+        "safe_urls_add_intro" = "Dieses Skript wird die ATTACK Simulator Domains zur Liste sicherer URLs hinzufuegen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "safe_urls_remove_intro" = "Dieses Skript wird die ATTACK Simulator Domains aus der Liste sicherer URLs entfernen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "safe_urls_check_intro" = "Dieses Skript wird die ATTACK Simulator Domains in der Liste sicherer URLs ueberpruefen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "allowed_senders_add_intro" = "Dieses Skript wird die ATTACK Simulator Domains zur Standard-Antispam-Filterrichtlinie hinzufuegen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "allowed_senders_remove_intro" = "Dieses Skript wird die ATTACK Simulator Domains aus der Standard-Antispam-Filterrichtlinie entfernen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "allowed_senders_check_intro" = "Dieses Skript wird die ATTACK Simulator Domains in der Standard-Antispam-Filterrichtlinie ueberpruefen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "defender_add_intro" = "Dieses Skript wird die ATTACK Simulator Einstellungen zu Microsoft 365 Defender hinzufuegen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "defender_remove_intro" = "Dieses Skript wird die ATTACK Simulator Einstellungen aus Microsoft 365 Defender entfernen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "defender_check_intro" = "Dieses Skript wird die ATTACK Simulator Einstellungen in Microsoft 365 Defender ueberpruefen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "transport_rule_add_intro" = "Dieses Skript wird die ATTACK Simulator Transportregel hinzufuegen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "transport_rule_remove_intro" = "Dieses Skript wird die ATTACK Simulator Transportregel entfernen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "transport_rule_check_intro" = "Dieses Skript wird die ATTACK Simulator Transportregel ueberpruefen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "safe_senders_add_intro" = "Dieses Skript wird die ATTACK Simulator Domains zur Liste sicherer Absender fuer alle Postfaecher hinzufuegen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "safe_senders_remove_intro" = "Dieses Skript wird die ATTACK Simulator Domains aus der Liste sicherer Absender fuer alle Postfaecher entfernen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "safe_senders_check_intro" = "Dieses Skript wird ueberpruefen, ob die ATTACK Simulator Domains in der Liste sicherer Absender sind. Eine Anmeldeaufforderung erscheint in Kuerze."
+
+        # Language selection
+        "select_language" = "Select language / Seleccione idioma / Selectati limba / Epilogi glossa / Choisissez la langue / Sprache waehlen:"
+        "language_options" = "1. English  2. Spanish  3. Romanian  4. Greek  5. French  6. German"
+        "invalid_selection" = "Ungueltige Auswahl. Englisch wird verwendet."
+    }
+}
+
+function Select-Language {
+    $languages = @(
+        @{ Code = "en"; Name = "English"; Hint = "Use arrow keys and press Enter" },
+        @{ Code = "es"; Name = "Espanol"; Hint = "Use las flechas y presione Enter" },
+        @{ Code = "ro"; Name = "Romana"; Hint = "Folositi sagetile si apasati Enter" },
+        @{ Code = "el"; Name = "Ellinika"; Hint = "Xrisimopoiiste ta velakia kai patiste Enter" },
+        @{ Code = "fr"; Name = "Francais"; Hint = "Utilisez les fleches et appuyez sur Entree" },
+        @{ Code = "de"; Name = "Deutsch"; Hint = "Pfeiltasten und Enter druecken" }
+    )
+
+    $selectedIndex = 0
+    $menuLines = $languages.Count + 3
+
+    # ANSI escape sequences
+    $esc = [char]27
+    $moveUp = "$esc[{0}A"
+    $clearLine = "$esc[2K"
+    $green = "$esc[32m"
+    $gray = "$esc[90m"
+    $darkGray = "$esc[90m"
+    $cyan = "$esc[36m"
+    $reset = "$esc[0m"
+
+    Write-Host "${cyan}$($script:Translations["en"]["select_language"])${reset}"
+    Write-Host ""
+
+    # Render menu function
+    function Show-LanguageMenu {
+        param($selected, $hint)
+
+        # Move cursor up to redraw
+        Write-Host -NoNewline ($moveUp -f $menuLines)
+
+        for ($i = 0; $i -lt $languages.Count; $i++) {
+            Write-Host -NoNewline $clearLine
+            if ($i -eq $selected) {
+                Write-Host "${green}  > $($languages[$i].Name)${reset}"
+            } else {
+                Write-Host "${gray}    $($languages[$i].Name)${reset}"
+            }
+        }
+        Write-Host -NoNewline $clearLine
+        Write-Host ""
+        Write-Host -NoNewline $clearLine
+        Write-Host "${darkGray}  $hint${reset}"
+        Write-Host ""
+    }
+
+    # Reserve space for menu
+    for ($i = 0; $i -lt $menuLines; $i++) {
+        Write-Host ""
+    }
+
+    # Initial draw
+    Show-LanguageMenu -selected $selectedIndex -hint $languages[$selectedIndex].Hint
+
+    try {
+        while ($true) {
+            $key = $Host.UI.RawUI.ReadKey("NoEcho,IncludeKeyDown")
+
+            switch ($key.VirtualKeyCode) {
+                38 { # UpArrow
+                    if ($selectedIndex -gt 0) {
+                        $selectedIndex--
+                    } else {
+                        $selectedIndex = $languages.Count - 1
+                    }
+                    Show-LanguageMenu -selected $selectedIndex -hint $languages[$selectedIndex].Hint
+                }
+                40 { # DownArrow
+                    if ($selectedIndex -lt $languages.Count - 1) {
+                        $selectedIndex++
+                    } else {
+                        $selectedIndex = 0
+                    }
+                    Show-LanguageMenu -selected $selectedIndex -hint $languages[$selectedIndex].Hint
+                }
+                13 { # Enter
+                    $script:CurrentLanguage = $languages[$selectedIndex].Code
+                    # Clear menu
+                    Write-Host -NoNewline ($moveUp -f $menuLines)
+                    for ($i = 0; $i -lt $menuLines; $i++) {
+                        Write-Host -NoNewline $clearLine
+                        Write-Host ""
+                    }
+                    Write-Host -NoNewline ($moveUp -f ($menuLines + 2))
+                    for ($i = 0; $i -lt ($menuLines + 2); $i++) {
+                        Write-Host -NoNewline $clearLine
+                        Write-Host ""
+                    }
+                    Write-Host -NoNewline ($moveUp -f ($menuLines + 2))
+                    return
+                }
+            }
+        }
+    } catch {
+        $script:CurrentLanguage = "en"
+    }
+}
+
+function Get-Translation {
+    param(
+        [Parameter(Mandatory=$true)]
+        [string]$key,
+        [Parameter(Mandatory=$false)]
+        [object[]]$params
+    )
+
+    $text = $script:Translations[$script:CurrentLanguage][$key]
+    if (-not $text) {
+        $text = $script:Translations["en"][$key]
+    }
+    if (-not $text) {
+        return $key
+    }
+
+    if ($params) {
+        return $text -f $params
+    }
+    return $text
+}
+
+# Alias for convenience
+function t {
+    param(
+        [Parameter(Mandatory=$true)]
+        [string]$key,
+        [Parameter(Mandatory=$false)]
+        [object[]]$params
+    )
+    Get-Translation -key $key -params $params
+}

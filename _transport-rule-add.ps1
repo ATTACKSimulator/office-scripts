@@ -1,11 +1,14 @@
+. "./utils/i18n.ps1"
 . "./utils/prompt.ps1"
 . "./utils/connect.ps1"
 . "./utils/download.ps1"
 . "./utils/transport-rule.ps1"
 
+Select-Language
+
 $ips = downloadIps
 
-prompt -message "This script will add a transport rule to handle emails from ATTACK Simulator. A login prompt will appear shortly."
+prompt -message (t "transport_rule_add_intro")
 connect
 
 addTransportRule -ips $ips

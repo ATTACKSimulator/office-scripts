@@ -8,9 +8,9 @@ function addIpsToConnectionFilterPolicy {
     if ($defaultPolicy) {
         # Update the existing default policy
         Set-HostedConnectionFilterPolicy -Identity Default -IPAllowList ($defaultPolicy.IPAllowList + $ips | Select-Object -Unique)
-        Write-Host "Updated the default Connection Filter Policy with the new allowed IPs." -ForegroundColor green
+        Write-Host (t "updated_connection_filter") -ForegroundColor green
     } else {
-        throw "No default Connection Filter Policy found."
+        throw (t "no_connection_filter")
     }
 }
 
@@ -24,9 +24,9 @@ function removeIpsFromConnectionFilterPolicy {
     if ($defaultPolicy) {
         # Update the existing default policy
         Set-HostedConnectionFilterPolicy -Identity Default -IPAllowList ($defaultPolicy.IPAllowList | Where-Object { $_ -notin $ips })
-        Write-Host "Removed the ATTACK Simulator IPs from the default Connection Filter Policy." -ForegroundColor green
+        Write-Host (t "removed_ips_connection_filter") -ForegroundColor green
     } else {
-        Write-Host "No default Connection Filter Policy found." -ForegroundColor red
+        Write-Host (t "no_connection_filter") -ForegroundColor red
     }
 }
 
@@ -42,13 +42,13 @@ function checkIpsInConnectionFilterPolicy {
         $missingIps = $ips | Where-Object { $_ -notin $defaultPolicy.IPAllowList }
 
         if ($missingIps) {
-            Write-Host "The following IP addresses are missing from the Connection Filter Policy:" -ForegroundColor yellow
+            Write-Host (t "missing_ips") -ForegroundColor yellow
             $missingIps | ForEach-Object { Write-Host $_ }
         } else {
-            Write-Host "All IP addresses are added to the Connection Filter Policy." -ForegroundColor green
+            Write-Host (t "all_ips_added") -ForegroundColor green
         }
     } else {
-        throw "No default Connection Filter Policy found."
+        throw (t "no_connection_filter")
     }
 }
 
@@ -59,7 +59,7 @@ function checkSimulationData {
         [Parameter(Mandatory=$true)]
         [string[]]$expected
     )
-    
+
     $toAdd = $expected | Where-Object { $_ -notin $existing }
     $toRemove = $existing | Where-Object { $_ -notin $expected }
 
@@ -80,27 +80,27 @@ function addAdvancedDeliverySettings {
     $existingSimulation = Get-ExoPhishSimOverrideRule
 
     if ($existingSimulation) {
-        Write-Host "Existing simulation found. Updating..."
+        Write-Host (t "existing_simulation_found")
 
         $ipsToAdd, $ipsToRemove = checkSimulationData -existing $existingSimulation.SenderIpRanges -expected $ips
         $domainsToAdd, $domainsToRemove = checkSimulationData -existing $existingSimulation.Domains -expected $SimulationSenderDomains
 
         if ($ipsToAdd.Count -eq 0 -and $ipsToRemove.Count -eq 0 -and $domainsToAdd.Count -eq 0 -and $domainsToRemove.Count -eq 0) {
-            Write-Host "No changes detected. Skipping..." -ForegroundColor green
+            Write-Host (t "no_changes_detected") -ForegroundColor green
             return
         }
 
         Set-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity -AddSenderIpRanges $ipsToAdd -RemoveSenderIpRanges $ipsToRemove -AddDomains $domainsToAdd -RemoveDomains $domainsToRemove
-        Write-Host "Added $($ipsToAdd.Count) new IPs and $($domainsToAdd.Count) new domains to the Third Party Phishing Simulation configuration." -ForegroundColor green
-        Write-Host "Removed $($ipsToRemove.Count) IPs and $($domainsToRemove.Count) domains from the Third Party Phishing Simulation configuration." -ForegroundColor green
-        Write-Host "Successfully updated the Third Party Phishing Simulation configuration." -ForegroundColor green
+        Write-Host (t "added_ips_domains" @($ipsToAdd.Count, $domainsToAdd.Count)) -ForegroundColor green
+        Write-Host (t "removed_ips_domains" @($ipsToRemove.Count, $domainsToRemove.Count)) -ForegroundColor green
+        Write-Host (t "updated_phishing_simulation") -ForegroundColor green
     } else {
-        Write-Host "No existing simulation found. Creating new configuration..." -ForegroundColor yellow
+        Write-Host (t "no_simulation_found") -ForegroundColor yellow
 
         # Add the new simulation configuration
         New-ExoPhishSimOverrideRule -Policy PhishSimOverridePolicy -SenderIpRanges $ips -Domains $SimulationSenderDomains
 
-        Write-Host "Successfully added new Third Party Phishing Simulation configuration." -ForegroundColor green
+        Write-Host (t "added_phishing_simulation") -ForegroundColor green
     }
 }
 
@@ -111,13 +111,13 @@ function removeAdvancedDeliverySettings {
     if ($existingSimulation) {
         try {
             Remove-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity -Confirm:$false -ErrorAction Stop
-            Write-Host "Successfully removed the Third Party Phishing Simulation configuration." -ForegroundColor green
+            Write-Host (t "removed_phishing_simulation") -ForegroundColor green
         }
         catch {
-            Write-Host "Failed to remove the Third Party Phishing Simulation configuration: $($_.Exception.Message)" -ForegroundColor Red
+            Write-Host (t "failed_remove_phishing_simulation" $_.Exception.Message) -ForegroundColor Red
         }
     } else {
-        Write-Host "No existing simulation found." -ForegroundColor red
+        Write-Host (t "no_existing_simulation") -ForegroundColor red
     }
 }
 
@@ -134,32 +134,32 @@ function checkAdvancedDeliverySettings {
     if ($existingSimulation) {
         # Generate simulation URLs from landing page domains
         $SimulationSenderDomains = $emailDomains | ForEach-Object { "ats.$_" }
-        Write-Host "Existing simulation found. Checking for updates..."
+        Write-Host (t "checking_updates")
 
         $domainsToAdd, $domainsToRemove = checkSimulationData -existing $existingSimulation.Domains -expected $SimulationSenderDomains
         if ($domainsToAdd) {
-            Write-Host "We've found missing domains in the simulation configuration:" -ForegroundColor red
+            Write-Host (t "missing_domains_simulation") -ForegroundColor red
             $domainsToAdd | ForEach-Object { Write-Host $_ }
         } elseif ($domainsToRemove) {
-            Write-Host "We've found extra domains in the simulation configuration:" -ForegroundColor red
+            Write-Host (t "extra_domains_simulation") -ForegroundColor red
             $domainsToRemove | ForEach-Object { Write-Host $_ }
         } else {
-            Write-Host "All email domains are up to date." -ForegroundColor green
+            Write-Host (t "all_domains_up_to_date") -ForegroundColor green
         }
 
         $ipsToAdd, $ipsToRemove = checkSimulationData -existing $existingSimulation.SenderIpRanges -expected $ips
         if ($ipsToAdd) {
-            Write-Host "We've found missing IPs in the simulation configuration:" -ForegroundColor red
+            Write-Host (t "missing_ips_simulation") -ForegroundColor red
             $ipsToAdd | ForEach-Object { Write-Host $_ }
         } elseif ($ipsToRemove) {
-            Write-Host "We've found extra IPs in the simulation configuration:" -ForegroundColor red
+            Write-Host (t "extra_ips_simulation") -ForegroundColor red
             $ipsToRemove | ForEach-Object { Write-Host $_ }
         } else {
-            Write-Host "All IPs are up to date." -ForegroundColor green
+            Write-Host (t "all_ips_up_to_date") -ForegroundColor green
         }
 
     } else {
-        throw "No existing simulation found."
+        throw (t "no_existing_simulation")
     }
 }
 
@@ -173,7 +173,7 @@ function addDefender {
         [string[]]$landingDomains
     )
 
-    Write-Host "Adding ATTACK Simulator settings to Microsoft 365 Defender..."
+    Write-Host (t "adding_defender_settings")
     addIpsToConnectionFilterPolicy -ips $ips
     addAdvancedDeliverySettings -emailDomains $emailDomains -ips $ips
 }
@@ -188,7 +188,7 @@ function removeDefender {
         [string[]]$landingDomains
     )
 
-    Write-Host "Removing ATTACK Simulator settings from Microsoft 365 Defender..."
+    Write-Host (t "removing_defender_settings")
     removeIpsFromConnectionFilterPolicy -ips $ips
     removeAdvancedDeliverySettings
 }
@@ -203,7 +203,7 @@ function checkDefender {
         [string[]]$landingDomains
     )
 
-    Write-Host "Checking ATTACK Simulator settings in Microsoft 365 Defender..."
+    Write-Host (t "checking_defender_settings")
     checkIpsInConnectionFilterPolicy -ips $ips
     checkAdvancedDeliverySettings -emailDomains $emailDomains -ips $ips
 }

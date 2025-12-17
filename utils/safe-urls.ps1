@@ -8,17 +8,17 @@ function addSafeUrls {
     foreach ($url in $urls) {
         $firstUrl = $url + "/*"
         if ($existingUrls -contains $firstUrl) {
-            Write-Host "$firstUrl already exists in the safe urls list." -ForegroundColor Yellow
+            Write-Host (t "url_already_exists" $firstUrl) -ForegroundColor Yellow
         } else {
-            Write-Host "Adding $firstUrl to the safe urls list."
+            Write-Host (t "adding_url" $firstUrl)
             New-TenantAllowBlockListItems -Allow -ListType Url -ListSubType AdvancedDelivery -Entries $firstUrl -NoExpiration
         }
 
         $secondUrl = "*." + $url + "/*"
         if ($existingUrls -contains $secondUrl) {
-            Write-Host "$secondUrl already exists in the safe urls list." -ForegroundColor Yellow
+            Write-Host (t "url_already_exists" $secondUrl) -ForegroundColor Yellow
         } else {
-            Write-Host "Adding $secondUrl to the safe urls list."
+            Write-Host (t "adding_url" $secondUrl)
             New-TenantAllowBlockListItems -Allow -ListType Url -ListSubType AdvancedDelivery -Entries $secondUrl -NoExpiration
         }
     }
@@ -31,10 +31,10 @@ function removeSafeUrls {
 
     foreach ($url in $urls) {
         $firstUrl = $url + "/*"
-        Write-Host "Removing $firstUrl from the safe urls list."
+        Write-Host (t "removing_url" $firstUrl)
         Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $firstUrl
         $secondUrl = "*." + $url + "/*"
-        Write-Host "Removing $secondUrl from the safe urls list."
+        Write-Host (t "removing_url" $secondUrl)
         Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $secondUrl
     }
 }
@@ -46,7 +46,7 @@ function checkSafeUrls {
 
     $safeUrls = Get-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Allow | Select-Object -ExpandProperty Value
 
-    Write-Host "The following urls are in the safe urls list:"
+    Write-Host (t "urls_in_list")
     foreach ($url in $urls) {
         $firstUrl = $url + "/*"
         $secondUrl = "*." + $url + "/*"

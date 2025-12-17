@@ -10,11 +10,11 @@ function addTransportRule {
         [string]$mode = "Enforce",
         [string]$comments = "Rule to handle emails from ATTACK Simulator"
     )
-   
+
     try {
         $rule = Get-TransportRule -Identity $ruleName -ErrorAction SilentlyContinue
-        if ($rule -eq $null) {
-            Write-Host "Creating the transport rule '$ruleName'..."
+        if ($null -eq $rule) {
+            Write-Host (t "creating_transport_rule" $ruleName)
             New-TransportRule -Name $ruleName `
             -SenderIpRanges $ips `
             -SetSCL "-1" `
@@ -22,13 +22,13 @@ function addTransportRule {
             -Priority $priority `
             -Mode $mode `
             -Comments $comments -ErrorAction Stop
-            Write-Host "The transport rule '$ruleName' has been created." -ForegroundColor green
+            Write-Host (t "transport_rule_created" $ruleName) -ForegroundColor green
         } else {
-            Write-Host "The transport rule '$ruleName' already exists." -ForegroundColor yellow
+            Write-Host (t "transport_rule_exists" $ruleName) -ForegroundColor yellow
         }
     }
     catch {
-        throw "Failed to create transport rule '$ruleName': $($_.Exception.Message)"
+        throw (t "failed_create_transport_rule" @($ruleName, $_.Exception.Message))
     }
 }
 
@@ -39,10 +39,10 @@ function checkTransportRule {
     )
 
     $rule = Get-TransportRule -Identity $ruleName -ErrorAction SilentlyContinue
-    if ($rule -eq $null) {
-        Write-Host "The transport rule '$ruleName' does not exist." -ForegroundColor red
+    if ($null -eq $rule) {
+        Write-Host (t "transport_rule_not_exist" $ruleName) -ForegroundColor red
     } else {
-        Write-Host "The transport rule '$ruleName' exists." -ForegroundColor green
+        Write-Host (t "transport_rule_exists_check" $ruleName) -ForegroundColor green
 
         # Display the transport rule details
         $rule | Format-List
@@ -57,15 +57,15 @@ function removeTransportRule {
 
     try {
         $rule = Get-TransportRule -Identity $ruleName -ErrorAction SilentlyContinue
-        if ($rule -eq $null) {
-            Write-Host "The transport rule '$ruleName' does not exist." -ForegroundColor red
+        if ($null -eq $rule) {
+            Write-Host (t "transport_rule_not_exist" $ruleName) -ForegroundColor red
         } else {
-            Write-Host "Removing the transport rule '$ruleName'..."
+            Write-Host (t "removing_transport_rule" $ruleName)
             Remove-TransportRule -Identity $ruleName -Confirm:$false -ErrorAction Stop
-            Write-Host "The transport rule '$ruleName' has been removed." -ForegroundColor green
+            Write-Host (t "transport_rule_removed" $ruleName) -ForegroundColor green
         }
     }
     catch {
-        throw "Failed to remove transport rule '$ruleName': $($_.Exception.Message)"
+        throw (t "failed_remove_transport_rule" @($ruleName, $_.Exception.Message))
     }
 }

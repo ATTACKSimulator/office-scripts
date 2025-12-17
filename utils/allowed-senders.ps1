@@ -8,7 +8,7 @@ function ValidateDomains {
 
     foreach ($domain in $domains) {
         if ($domain -notmatch $script:DomainRegex) {
-            throw "Invalid domain format: $domain"
+            throw (t "invalid_domain" $domain)
         }
     }
 }
@@ -26,9 +26,9 @@ function addAllowedSenders {
     if ($defaultPolicy) {
         # Update the existing default policy
         Set-HostedContentFilterPolicy -Identity $defaultPolicy.Identity -AllowedSenderDomains @{Add=$domains}
-        Write-Host "Updated the default Antispam Inbound Policy with the new allowed domains." -ForegroundColor green
+        Write-Host (t "updated_antispam_policy") -ForegroundColor green
     } else {
-        throw "No default Antispam Inbound Policy found."
+        throw (t "no_antispam_policy")
     }
 }
 
@@ -44,10 +44,10 @@ function removeAllowedSenders {
     $defaultPolicy = Get-HostedContentFilterPolicy -Identity Default
     if ($defaultPolicy) {
         # Remove the domains to the Allowed Senders and Domains list
-        Write-Host "Removing domains: $domains"
+        Write-Host (t "removing_domains" ($domains -join ', '))
         Set-HostedContentFilterPolicy -Identity $defaultPolicy.Identity -AllowedSenderDomains @{Remove=$domains}
     } else {
-        Write-Host "No default Antispam Inbound Policy found." -ForegroundColor red
+        Write-Host (t "no_antispam_policy") -ForegroundColor red
     }
 }
 
@@ -58,15 +58,15 @@ function checkDomainsInSpecificPolicy {
         [Parameter(Mandatory=$true)]
         [string[]]$domains
     )
-    
+
     # Normalize the allowed sender domains (convert to lowercase)
-    $normalizedAllowedDomains = $policy.AllowedSenderDomains | ForEach-Object { 
+    $normalizedAllowedDomains = $policy.AllowedSenderDomains | ForEach-Object {
         if ($_ -is [string]) {
             $_.ToLower()
         } elseif ($_.Domain) {
             $_.Domain.ToLower()
         } else {
-            Write-Warning "Unexpected data type in AllowedSenderDomains"
+            Write-Warning (t "unexpected_data_type")
             $_
         }
     }
@@ -75,10 +75,10 @@ function checkDomainsInSpecificPolicy {
     $missingDomains = $domains | Where-Object { $_ -notin $normalizedAllowedDomains }
 
     if ($missingDomains) {
-        Write-Host "The following email domains are missing from the Antispam Inbound Policy:" -ForegroundColor yellow
+        Write-Host (t "missing_domains_antispam") -ForegroundColor yellow
         $missingDomains | ForEach-Object { Write-Host $_ }
     } else {
-        Write-Host "All required domains are added to the Antispam Inbound Policy." -ForegroundColor green
+        Write-Host (t "all_domains_added") -ForegroundColor green
     }
 }
 
@@ -95,6 +95,6 @@ function checkAllowedSenders {
     if ($defaultPolicy) {
         checkDomainsInSpecificPolicy -policy $defaultPolicy -domains $domains
     } else {
-        throw "No default Antispam Inbound Policy found."
+        throw (t "no_antispam_policy")
     }
 }

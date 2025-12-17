@@ -1,5 +1,3 @@
-. "./utils/prompt.ps1"
-
 function review {
     param (
         [string[]]$emailDomains,
@@ -7,15 +5,18 @@ function review {
         [string[]]$ips
     )
 
-    Write-Host "The script will add the following settings:" -ForegroundColor Blue
+    $allDomains = $emailDomains + $landingDomains
+    $allDomainsCount = $allDomains.Length
+
+    Write-Host (t "script_will_add") -ForegroundColor Blue
     Write-Host ""
-    Write-Host " - Allowed Senders ($($emailDomains.Length + $landingDomains.Length)): $($emailDomains + $landingDomains)" -ForegroundColor Blue
-    Write-Host " - Transport Rule: Add a transport rule to allow emails from ATTACK Simulator" -ForegroundColor Blue
-    Write-Host " - Safe Senders ($($emailDomains.Length + $landingDomains.Length)): $($emailDomains + $landingDomains)" -ForegroundColor Blue
-    Write-Host " - Safe URLs ($($landingDomains.Length)): $($landingDomains)" -ForegroundColor Blue
-    Write-Host " - Defender: Add the following IPs to the IP Allow List ($($ips.Length)): $($ips)" -ForegroundColor Blue
-    Write-Host " - Defender: Add the following email domains to the Allow List ($($emailDomains.Length)): $($emailDomains)" -ForegroundColor Blue
-    Write-Host " - Defender: Add the following landing domains to the Allow List ($($landingDomains.Length)): $($landingDomains)" -ForegroundColor Blue
+    Write-Host (t "allowed_senders_label" @($allDomainsCount, ($allDomains -join ', '))) -ForegroundColor Blue
+    Write-Host (t "transport_rule_label") -ForegroundColor Blue
+    Write-Host (t "safe_senders_label" @($allDomainsCount, ($allDomains -join ', '))) -ForegroundColor Blue
+    Write-Host (t "safe_urls_label" @($landingDomains.Length, ($landingDomains -join ', '))) -ForegroundColor Blue
+    Write-Host (t "defender_ips_label" @($ips.Length, ($ips -join ', '))) -ForegroundColor Blue
+    Write-Host (t "defender_email_domains_label" @($emailDomains.Length, ($emailDomains -join ', '))) -ForegroundColor Blue
+    Write-Host (t "defender_landing_domains_label" @($landingDomains.Length, ($landingDomains -join ', '))) -ForegroundColor Blue
     Write-Host ""
-    prompt -message "Please review the settings and confirm"
+    prompt -message (t "review_confirm")
 }

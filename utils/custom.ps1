@@ -8,7 +8,7 @@ function validateDomains {
     foreach ($domain in $domains) {
         if ($domain -notmatch '^([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$') {
             $valid = $false
-            Write-Host "Invalid domain: $domain" -ForegroundColor Red
+            Write-Host (t "invalid_domain_custom" -params @($domain)) -ForegroundColor Red
         }
     }
 
@@ -22,7 +22,7 @@ function customDomains {
     )
 
     Write-Host $message
-    Write-Host "Please enter the custom domains separated by commas."
+    Write-Host (t "enter_domains_comma_separated")
     $response = Read-Host
     $response = $response -split ','
 
@@ -32,9 +32,9 @@ function customDomains {
 
     # Validate the domains
     if (validateDomains -domains $response) {
-        Write-Host "Custom domains added successfully." -ForegroundColor Green
+        Write-Host (t "custom_domains_added") -ForegroundColor Green
     } else {
-        Write-Host "Please try again." -ForegroundColor Red
+        Write-Host (t "please_try_again") -ForegroundColor Red
         return customDomains -message $message
     }
 
