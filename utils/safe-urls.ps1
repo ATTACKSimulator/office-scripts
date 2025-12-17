@@ -20,10 +20,10 @@ function removeSafeUrls {
 
     foreach ($url in $urls) {
         $firstUrl = $url + "/*"
-        Write-Host "Removing $firstUrl to the safe urls list."
+        Write-Host "Removing $firstUrl from the safe urls list."
         Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $firstUrl
         $secondUrl = "*." + $url + "/*"
-        Write-Host "Removing $secondUrl to the safe urls list."
+        Write-Host "Removing $secondUrl from the safe urls list."
         Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $secondUrl
     }
 }

@@ -15,7 +15,7 @@ function review {
     Write-Host " - Safe URLs ($($landingDomains.Length)): $($landingDomains)" -ForegroundColor Blue
     Write-Host " - Defender: Add the following IPs to the IP Allow List ($($ips.Length)): $($ips)" -ForegroundColor Blue
     Write-Host " - Defender: Add the following email domains to the Allow List ($($emailDomains.Length)): $($emailDomains)" -ForegroundColor Blue
-    Write-Host " - Defender: Add the following landing domains to the Allow List ($($landingDomains.Length)) $($landingDomains)" -ForegroundColor Blue
+    Write-Host " - Defender: Add the following landing domains to the Allow List ($($landingDomains.Length)): $($landingDomains)" -ForegroundColor Blue
     Write-Host ""
     prompt -message "Please review the settings and confirm"
 }

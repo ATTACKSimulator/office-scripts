@@ -6,7 +6,7 @@ function validateDomains {
     $valid = $true
 
     foreach ($domain in $domains) {
-        if ($domain -notmatch "^[a-zA-Z0-9-]+(\.[a-zA-Z0-9-]+)*\.[a-z]{2,}$") {
+        if ($domain -notmatch '^([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$') {
             $valid = $false
             Write-Host "Invalid domain: $domain" -ForegroundColor Red
         }

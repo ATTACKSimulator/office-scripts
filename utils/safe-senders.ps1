@@ -54,7 +54,7 @@ function checkSafeSenders {
 
     # If the user didn't provide an email address, use a random one from the account that is a real mailbox
     if ($email -eq "") {
-        $email = Get-Mailbox | Select-Object -First 1 -ExpandProperty PrimarySmtpAddress
+        $email = Get-Mailbox -ResultSize 1 | Select-Object -ExpandProperty PrimarySmtpAddress
         Write-Host "Using email address: $email"   
     }
 

@@ -20,10 +20,12 @@ review -emailDomains $emailDomains -landingDomains $landingDomains -ips $ips
 
 connect
 
+$allDomains = $emailDomains + $landingDomains | Select-Object -Unique
+
 try {
-    addAllowedSenders -domains ($emailDomains + $landingDomains)
+    addAllowedSenders -domains $allDomains
     addTransportRule
-    addSafeSenders -domains ($emailDomains + $landingDomains)
+    addSafeSenders -domains $allDomains
     addSafeUrls -urls $landingDomains
     addDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains
 

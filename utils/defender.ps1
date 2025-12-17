@@ -105,19 +105,17 @@ function addAdvancedDeliverySettings {
 }
 
 function removeAdvancedDeliverySettings {
-    param (
-        [Parameter(Mandatory=$true)]
-        [string[]]$emailDomains,
-        [Parameter(Mandatory=$true)]
-        [string[]]$ips
-    )
-
     # Check if the simulation already exists
     $existingSimulation = Get-ExoPhishSimOverrideRule
 
     if ($existingSimulation) {
-        Remove-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity -Confirm:$false
-        Write-Host "Successfully removed the Third Party Phishing Simulation configuration." -ForegroundColor green
+        try {
+            Remove-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity -Confirm:$false -ErrorAction Stop
+            Write-Host "Successfully removed the Third Party Phishing Simulation configuration." -ForegroundColor green
+        }
+        catch {
+            Write-Host "Failed to remove the Third Party Phishing Simulation configuration: $($_.Exception.Message)" -ForegroundColor Red
+        }
     } else {
         Write-Host "No existing simulation found." -ForegroundColor red
     }
@@ -192,7 +190,7 @@ function removeDefender {
 
     Write-Host "Removing ATTACK Simulator settings from Microsoft 365 Defender..."
     removeIpsFromConnectionFilterPolicy -ips $ips
-    removeAdvancedDeliverySettings -emailDomains $emailDomains -ips $ips
+    removeAdvancedDeliverySettings
 }
 
 function checkDefender {

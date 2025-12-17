@@ -5,7 +5,7 @@ function downloadData {
     
     try {
         $response = Invoke-WebRequest -Uri $url -ErrorAction Stop
-        $data = $response.Content -split "`n"
+        $data = $response.Content -split "\r?\n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" }
 
         Write-Host "Data downloaded successfully." -ForegroundColor Green
         return $data
