@@ -3,13 +3,24 @@ function addSafeUrls {
         [string[]]$urls
     )
 
+    $existingUrls = Get-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Allow | Select-Object -ExpandProperty Value
+
     foreach ($url in $urls) {
         $firstUrl = $url + "/*"
-        Write-Host "Adding $firstUrl to the safe urls list."
-        New-TenantAllowBlockListItems -Allow -ListType Url -ListSubType AdvancedDelivery -Entries $firstUrl -NoExpiration
+        if ($existingUrls -contains $firstUrl) {
+            Write-Host "$firstUrl already exists in the safe urls list." -ForegroundColor Yellow
+        } else {
+            Write-Host "Adding $firstUrl to the safe urls list."
+            New-TenantAllowBlockListItems -Allow -ListType Url -ListSubType AdvancedDelivery -Entries $firstUrl -NoExpiration
+        }
+
         $secondUrl = "*." + $url + "/*"
-        Write-Host "Adding $secondUrl to the safe urls list."
-        New-TenantAllowBlockListItems -Allow -ListType Url -ListSubType AdvancedDelivery -Entries $secondUrl -NoExpiration
+        if ($existingUrls -contains $secondUrl) {
+            Write-Host "$secondUrl already exists in the safe urls list." -ForegroundColor Yellow
+        } else {
+            Write-Host "Adding $secondUrl to the safe urls list."
+            New-TenantAllowBlockListItems -Allow -ListType Url -ListSubType AdvancedDelivery -Entries $secondUrl -NoExpiration
+        }
     }
 }
 
