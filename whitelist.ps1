@@ -10,6 +10,7 @@ $scriptPath = Split-Path -Parent $MyInvocation.MyCommand.Path
 . "$scriptPath/utils/safe-senders.ps1"
 . "$scriptPath/utils/safe-urls.ps1"
 . "$scriptPath/utils/defender.ps1"
+. "$scriptPath/utils/defender-endpoint.ps1"
 
 Select-Language
 
@@ -22,6 +23,7 @@ $landingDomains = landingDomains
 review -emailDomains $emailDomains -landingDomains $landingDomains -ips $ips
 
 connect
+connectDefenderEndpoint
 
 $allDomains = $emailDomains + $landingDomains | Select-Object -Unique
 
@@ -31,6 +33,7 @@ try {
     addSafeSenders -domains $allDomains
     addSafeUrls -urls $landingDomains
     addDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains
+    addDefenderEndpointIndicators -domains $allDomains -ips $ips
 
     Write-Host (t "done_wait") -ForegroundColor green
 } catch {

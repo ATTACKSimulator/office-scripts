@@ -62,6 +62,33 @@ $script:Translations = @{
         "removing_defender_settings" = "Removing ATTACK Simulator settings from Microsoft 365 Defender..."
         "checking_defender_settings" = "Checking ATTACK Simulator settings in Microsoft 365 Defender..."
 
+        # Defender for Endpoint (TiIndicators)
+        "graph_module_not_installed" = "The Microsoft.Graph.Security module is not installed."
+        "install_graph_module_prompt" = "Do you want to install it now? (Y/n)"
+        "graph_module_required" = "The Microsoft.Graph.Security module is required. Please install it manually."
+        "connecting_defender_endpoint" = "Connecting to Microsoft Defender for Endpoint..."
+        "connected_defender_endpoint" = "Connected to Microsoft Defender for Endpoint."
+        "adding_defender_endpoint_indicators" = "Adding ATTACK Simulator indicators to Microsoft Defender for Endpoint..."
+        "removing_defender_endpoint_indicators" = "Removing ATTACK Simulator indicators from Microsoft Defender for Endpoint..."
+        "checking_defender_endpoint_indicators" = "Checking ATTACK Simulator indicators in Microsoft Defender for Endpoint..."
+        "indicator_added_domain" = "Added allow indicator for domain: {0}"
+        "indicator_added_ip" = "Added allow indicator for IP: {0}"
+        "indicator_exists_domain" = "Allow indicator already exists for domain: {0}"
+        "indicator_exists_ip" = "Allow indicator already exists for IP: {0}"
+        "indicator_removed_domain" = "Removed allow indicator for domain: {0}"
+        "indicator_removed_ip" = "Removed allow indicator for IP: {0}"
+        "missing_indicators_domains" = "The following domain indicators are missing from Defender for Endpoint:"
+        "missing_indicators_ips" = "The following IP indicators are missing from Defender for Endpoint:"
+        "all_domain_indicators_present" = "All domain indicators are present in Defender for Endpoint."
+        "all_ip_indicators_present" = "All IP indicators are present in Defender for Endpoint."
+        "failed_add_indicator" = "Failed to add indicator for {0}: {1}"
+        "failed_remove_indicator" = "Failed to remove indicator for {0}: {1}"
+        "no_indicators_found" = "No ATTACK Simulator indicators found in Defender for Endpoint."
+        "defender_endpoint_add_intro" = "This script will add ATTACK Simulator domains and IPs as allow indicators in Microsoft Defender for Endpoint. This prevents SmartScreen blocks for simulation URLs. A login prompt will appear shortly."
+        "defender_endpoint_remove_intro" = "This script will remove ATTACK Simulator allow indicators from Microsoft Defender for Endpoint. A login prompt will appear shortly."
+        "defender_endpoint_check_intro" = "This script will check ATTACK Simulator allow indicators in Microsoft Defender for Endpoint. A login prompt will appear shortly."
+        "defender_endpoint_label" = " - Defender for Endpoint: Add allow indicators for {0} domains and {1} IPs to prevent SmartScreen blocks"
+
         # Allowed Senders
         "invalid_domain" = "Invalid domain format: {0}"
         "updated_antispam_policy" = "Updated the default Antispam Inbound Policy with the new allowed domains."
@@ -106,7 +133,7 @@ $script:Translations = @{
         "review_confirm" = "Please review the settings and confirm"
 
         # Whitelist
-        "whitelist_intro" = "This script will whitelist ATTACK Simulator in Office 365. This script combines the following scripts: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1 and _defender-add.ps1. A login prompt will appear shortly."
+        "whitelist_intro" = "This script will whitelist ATTACK Simulator in Office 365. This script combines the following scripts: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1, _defender-add.ps1 and _defender-endpoint-add.ps1. Two login prompts will appear (Exchange Online and Microsoft Graph)."
         "done_wait" = "Done. Please wait 10 minutes for settings to be propagated."
         "error_occurred" = "An error occurred. Please try again."
 
@@ -192,6 +219,33 @@ $script:Translations = @{
         "removing_defender_settings" = "Eliminando configuracion de ATTACK Simulator de Microsoft 365 Defender..."
         "checking_defender_settings" = "Verificando configuracion de ATTACK Simulator en Microsoft 365 Defender..."
 
+        # Defender for Endpoint (TiIndicators)
+        "graph_module_not_installed" = "El modulo Microsoft.Graph.Security no esta instalado."
+        "install_graph_module_prompt" = "Desea instalarlo ahora? (Y/n)"
+        "graph_module_required" = "El modulo Microsoft.Graph.Security es necesario. Por favor, instalelo manualmente."
+        "connecting_defender_endpoint" = "Conectando a Microsoft Defender para punto de conexion..."
+        "connected_defender_endpoint" = "Conectado a Microsoft Defender para punto de conexion."
+        "adding_defender_endpoint_indicators" = "Agregando indicadores de ATTACK Simulator a Microsoft Defender para punto de conexion..."
+        "removing_defender_endpoint_indicators" = "Eliminando indicadores de ATTACK Simulator de Microsoft Defender para punto de conexion..."
+        "checking_defender_endpoint_indicators" = "Verificando indicadores de ATTACK Simulator en Microsoft Defender para punto de conexion..."
+        "indicator_added_domain" = "Indicador de permiso agregado para dominio: {0}"
+        "indicator_added_ip" = "Indicador de permiso agregado para IP: {0}"
+        "indicator_exists_domain" = "El indicador de permiso ya existe para dominio: {0}"
+        "indicator_exists_ip" = "El indicador de permiso ya existe para IP: {0}"
+        "indicator_removed_domain" = "Indicador de permiso eliminado para dominio: {0}"
+        "indicator_removed_ip" = "Indicador de permiso eliminado para IP: {0}"
+        "missing_indicators_domains" = "Los siguientes indicadores de dominio faltan en Defender para punto de conexion:"
+        "missing_indicators_ips" = "Los siguientes indicadores de IP faltan en Defender para punto de conexion:"
+        "all_domain_indicators_present" = "Todos los indicadores de dominio estan presentes en Defender para punto de conexion."
+        "all_ip_indicators_present" = "Todos los indicadores de IP estan presentes en Defender para punto de conexion."
+        "failed_add_indicator" = "Error al agregar indicador para {0}: {1}"
+        "failed_remove_indicator" = "Error al eliminar indicador para {0}: {1}"
+        "no_indicators_found" = "No se encontraron indicadores de ATTACK Simulator en Defender para punto de conexion."
+        "defender_endpoint_add_intro" = "Este script agregara los dominios e IPs de ATTACK Simulator como indicadores de permiso en Microsoft Defender para punto de conexion. Esto evita los bloqueos de SmartScreen para las URLs de simulacion. Aparecera una solicitud de inicio de sesion en breve."
+        "defender_endpoint_remove_intro" = "Este script eliminara los indicadores de permiso de ATTACK Simulator de Microsoft Defender para punto de conexion. Aparecera una solicitud de inicio de sesion en breve."
+        "defender_endpoint_check_intro" = "Este script verificara los indicadores de permiso de ATTACK Simulator en Microsoft Defender para punto de conexion. Aparecera una solicitud de inicio de sesion en breve."
+        "defender_endpoint_label" = " - Defender para punto de conexion: Agregar indicadores de permiso para {0} dominios y {1} IPs para evitar bloqueos de SmartScreen"
+
         # Allowed Senders
         "invalid_domain" = "Formato de dominio invalido: {0}"
         "updated_antispam_policy" = "Se actualizo la politica antispam de entrada predeterminada con los nuevos dominios permitidos."
@@ -236,7 +290,7 @@ $script:Translations = @{
         "review_confirm" = "Por favor revise la configuracion y confirme"
 
         # Whitelist
-        "whitelist_intro" = "Este script agregara ATTACK Simulator a la lista blanca de Office 365. Este script combina los siguientes scripts: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1 y _defender-add.ps1. Aparecera una solicitud de inicio de sesion en breve."
+        "whitelist_intro" = "Este script agregara ATTACK Simulator a la lista blanca de Office 365. Este script combina los siguientes scripts: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1, _defender-add.ps1 y _defender-endpoint-add.ps1. Apareceran dos solicitudes de inicio de sesion (Exchange Online y Microsoft Graph)."
         "done_wait" = "Listo. Por favor espere 10 minutos para que la configuracion se propague."
         "error_occurred" = "Ocurrio un error. Por favor intente de nuevo."
 
@@ -322,6 +376,33 @@ $script:Translations = @{
         "removing_defender_settings" = "Se elimina setarile ATTACK Simulator din Microsoft 365 Defender..."
         "checking_defender_settings" = "Se verifica setarile ATTACK Simulator in Microsoft 365 Defender..."
 
+        # Defender for Endpoint (TiIndicators)
+        "graph_module_not_installed" = "Modulul Microsoft.Graph.Security nu este instalat."
+        "install_graph_module_prompt" = "Doriti sa il instalati acum? (Y/n)"
+        "graph_module_required" = "Modulul Microsoft.Graph.Security este necesar. Va rugam sa il instalati manual."
+        "connecting_defender_endpoint" = "Se conecteaza la Microsoft Defender pentru Endpoint..."
+        "connected_defender_endpoint" = "Conectat la Microsoft Defender pentru Endpoint."
+        "adding_defender_endpoint_indicators" = "Se adauga indicatorii ATTACK Simulator in Microsoft Defender pentru Endpoint..."
+        "removing_defender_endpoint_indicators" = "Se elimina indicatorii ATTACK Simulator din Microsoft Defender pentru Endpoint..."
+        "checking_defender_endpoint_indicators" = "Se verifica indicatorii ATTACK Simulator in Microsoft Defender pentru Endpoint..."
+        "indicator_added_domain" = "Indicator de permitere adaugat pentru domeniu: {0}"
+        "indicator_added_ip" = "Indicator de permitere adaugat pentru IP: {0}"
+        "indicator_exists_domain" = "Indicatorul de permitere exista deja pentru domeniu: {0}"
+        "indicator_exists_ip" = "Indicatorul de permitere exista deja pentru IP: {0}"
+        "indicator_removed_domain" = "Indicator de permitere eliminat pentru domeniu: {0}"
+        "indicator_removed_ip" = "Indicator de permitere eliminat pentru IP: {0}"
+        "missing_indicators_domains" = "Urmatorii indicatori de domeniu lipsesc din Defender pentru Endpoint:"
+        "missing_indicators_ips" = "Urmatorii indicatori de IP lipsesc din Defender pentru Endpoint:"
+        "all_domain_indicators_present" = "Toti indicatorii de domeniu sunt prezenti in Defender pentru Endpoint."
+        "all_ip_indicators_present" = "Toti indicatorii de IP sunt prezenti in Defender pentru Endpoint."
+        "failed_add_indicator" = "Eroare la adaugarea indicatorului pentru {0}: {1}"
+        "failed_remove_indicator" = "Eroare la eliminarea indicatorului pentru {0}: {1}"
+        "no_indicators_found" = "Nu s-au gasit indicatori ATTACK Simulator in Defender pentru Endpoint."
+        "defender_endpoint_add_intro" = "Acest script va adauga domeniile si IP-urile ATTACK Simulator ca indicatori de permitere in Microsoft Defender pentru Endpoint. Aceasta previne blocarile SmartScreen pentru URL-urile de simulare. O cerere de autentificare va aparea in curand."
+        "defender_endpoint_remove_intro" = "Acest script va elimina indicatorii de permitere ATTACK Simulator din Microsoft Defender pentru Endpoint. O cerere de autentificare va aparea in curand."
+        "defender_endpoint_check_intro" = "Acest script va verifica indicatorii de permitere ATTACK Simulator in Microsoft Defender pentru Endpoint. O cerere de autentificare va aparea in curand."
+        "defender_endpoint_label" = " - Defender pentru Endpoint: Adaugare indicatori de permitere pentru {0} domenii si {1} IP-uri pentru a preveni blocarile SmartScreen"
+
         # Allowed Senders
         "invalid_domain" = "Format de domeniu invalid: {0}"
         "updated_antispam_policy" = "Politica antispam de intrare implicita a fost actualizata cu noile domenii permise."
@@ -366,7 +447,7 @@ $script:Translations = @{
         "review_confirm" = "Va rugam sa revizuiti setarile si sa confirmati"
 
         # Whitelist
-        "whitelist_intro" = "Acest script va adauga ATTACK Simulator in lista alba Office 365. Acest script combina urmatoarele scripturi: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1 si _defender-add.ps1. O cerere de autentificare va aparea in curand."
+        "whitelist_intro" = "Acest script va adauga ATTACK Simulator in lista alba Office 365. Acest script combina urmatoarele scripturi: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1, _defender-add.ps1 si _defender-endpoint-add.ps1. Vor aparea doua cereri de autentificare (Exchange Online si Microsoft Graph)."
         "done_wait" = "Gata. Va rugam asteptati 10 minute pentru propagarea setarilor."
         "error_occurred" = "A aparut o eroare. Va rugam incercati din nou."
 
@@ -452,6 +533,33 @@ $script:Translations = @{
         "removing_defender_settings" = "Afairountai oi rythmiseis ATTACK Simulator apo to Microsoft 365 Defender..."
         "checking_defender_settings" = "Elegchos rythmiseon ATTACK Simulator sto Microsoft 365 Defender..."
 
+        # Defender for Endpoint (TiIndicators)
+        "graph_module_not_installed" = "To arthro Microsoft.Graph.Security den einai egkatestimeno."
+        "install_graph_module_prompt" = "Thelete na to egkatastisete tora? (Y/n)"
+        "graph_module_required" = "To arthro Microsoft.Graph.Security einai aparaitito. Parakalw egkatastiste to cheirokinta."
+        "connecting_defender_endpoint" = "Syndesi sto Microsoft Defender gia Endpoint..."
+        "connected_defender_endpoint" = "Syndethike sto Microsoft Defender gia Endpoint."
+        "adding_defender_endpoint_indicators" = "Prostithentai oi deiktes ATTACK Simulator sto Microsoft Defender gia Endpoint..."
+        "removing_defender_endpoint_indicators" = "Afairountai oi deiktes ATTACK Simulator apo to Microsoft Defender gia Endpoint..."
+        "checking_defender_endpoint_indicators" = "Elegchos deikton ATTACK Simulator sto Microsoft Defender gia Endpoint..."
+        "indicator_added_domain" = "Prostethike deiktis epitropis gia domain: {0}"
+        "indicator_added_ip" = "Prostethike deiktis epitropis gia IP: {0}"
+        "indicator_exists_domain" = "O deiktis epitropis yparchi idi gia domain: {0}"
+        "indicator_exists_ip" = "O deiktis epitropis yparchi idi gia IP: {0}"
+        "indicator_removed_domain" = "Afairethike deiktis epitropis gia domain: {0}"
+        "indicator_removed_ip" = "Afairethike deiktis epitropis gia IP: {0}"
+        "missing_indicators_domains" = "Oi akolouthoi deiktes domain leipoun apo to Defender gia Endpoint:"
+        "missing_indicators_ips" = "Oi akolouthoi deiktes IP leipoun apo to Defender gia Endpoint:"
+        "all_domain_indicators_present" = "Oloi oi deiktes domain einai parontes sto Defender gia Endpoint."
+        "all_ip_indicators_present" = "Oloi oi deiktes IP einai parontes sto Defender gia Endpoint."
+        "failed_add_indicator" = "Apotychian i prosthiki deikti gia {0}: {1}"
+        "failed_remove_indicator" = "Apotychian i afairesi deikti gia {0}: {1}"
+        "no_indicators_found" = "Den vrethikan deiktes ATTACK Simulator sto Defender gia Endpoint."
+        "defender_endpoint_add_intro" = "Afto to script tha prosthesei ta domains kai IPs tou ATTACK Simulator os deiktes epitropis sto Microsoft Defender gia Endpoint. Afto apotreptei ta fragmata SmartScreen gia tis URL prosomoiosis. Mia aitisi syndesis tha emfanistei syntoma."
+        "defender_endpoint_remove_intro" = "Afto to script tha afairesei tous deiktes epitropis ATTACK Simulator apo to Microsoft Defender gia Endpoint. Mia aitisi syndesis tha emfanistei syntoma."
+        "defender_endpoint_check_intro" = "Afto to script tha elegxei tous deiktes epitropis ATTACK Simulator sto Microsoft Defender gia Endpoint. Mia aitisi syndesis tha emfanistei syntoma."
+        "defender_endpoint_label" = " - Defender gia Endpoint: Prosthiki deikton epitropis gia {0} domains kai {1} IPs gia apotropi fragmaton SmartScreen"
+
         # Allowed Senders
         "invalid_domain" = "Mi egkyri morfi domain: {0}"
         "updated_antispam_policy" = "I proepilegmeni politiki antispam eiserchomonon enimerothike me ta nea epitrepomena domains."
@@ -496,7 +604,7 @@ $script:Translations = @{
         "review_confirm" = "Parakalw elegxte tis rythmiseis kai epibebaioste"
 
         # Whitelist
-        "whitelist_intro" = "Afto to script tha prosthesei to ATTACK Simulator sti leuki lista tou Office 365. Afto to script syndyazi ta akoloutha scripts: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1 kai _defender-add.ps1. Mia aitisi syndesis tha emfanistei syntoma."
+        "whitelist_intro" = "Afto to script tha prosthesei to ATTACK Simulator sti leuki lista tou Office 365. Afto to script syndyazi ta akoloutha scripts: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1, _defender-add.ps1 kai _defender-endpoint-add.ps1. Dyo aitiseis syndesis tha emfanistoun (Exchange Online kai Microsoft Graph)."
         "done_wait" = "Oloklirothike. Parakalw permenete 10 lepta gia na diadothoun oi rythmiseis."
         "error_occurred" = "Parousiasti sfalma. Parakalw prospathiste xana."
 
@@ -582,6 +690,33 @@ $script:Translations = @{
         "removing_defender_settings" = "Suppression des parametres ATTACK Simulator de Microsoft 365 Defender..."
         "checking_defender_settings" = "Verification des parametres ATTACK Simulator dans Microsoft 365 Defender..."
 
+        # Defender for Endpoint (TiIndicators)
+        "graph_module_not_installed" = "Le module Microsoft.Graph.Security n'est pas installe."
+        "install_graph_module_prompt" = "Voulez-vous l'installer maintenant? (Y/n)"
+        "graph_module_required" = "Le module Microsoft.Graph.Security est requis. Veuillez l'installer manuellement."
+        "connecting_defender_endpoint" = "Connexion a Microsoft Defender pour point de terminaison..."
+        "connected_defender_endpoint" = "Connecte a Microsoft Defender pour point de terminaison."
+        "adding_defender_endpoint_indicators" = "Ajout des indicateurs ATTACK Simulator dans Microsoft Defender pour point de terminaison..."
+        "removing_defender_endpoint_indicators" = "Suppression des indicateurs ATTACK Simulator de Microsoft Defender pour point de terminaison..."
+        "checking_defender_endpoint_indicators" = "Verification des indicateurs ATTACK Simulator dans Microsoft Defender pour point de terminaison..."
+        "indicator_added_domain" = "Indicateur d'autorisation ajoute pour le domaine: {0}"
+        "indicator_added_ip" = "Indicateur d'autorisation ajoute pour l'IP: {0}"
+        "indicator_exists_domain" = "L'indicateur d'autorisation existe deja pour le domaine: {0}"
+        "indicator_exists_ip" = "L'indicateur d'autorisation existe deja pour l'IP: {0}"
+        "indicator_removed_domain" = "Indicateur d'autorisation supprime pour le domaine: {0}"
+        "indicator_removed_ip" = "Indicateur d'autorisation supprime pour l'IP: {0}"
+        "missing_indicators_domains" = "Les indicateurs de domaine suivants sont manquants dans Defender pour point de terminaison:"
+        "missing_indicators_ips" = "Les indicateurs IP suivants sont manquants dans Defender pour point de terminaison:"
+        "all_domain_indicators_present" = "Tous les indicateurs de domaine sont presents dans Defender pour point de terminaison."
+        "all_ip_indicators_present" = "Tous les indicateurs IP sont presents dans Defender pour point de terminaison."
+        "failed_add_indicator" = "Echec de l'ajout de l'indicateur pour {0}: {1}"
+        "failed_remove_indicator" = "Echec de la suppression de l'indicateur pour {0}: {1}"
+        "no_indicators_found" = "Aucun indicateur ATTACK Simulator trouve dans Defender pour point de terminaison."
+        "defender_endpoint_add_intro" = "Ce script ajoutera les domaines et IPs d'ATTACK Simulator comme indicateurs d'autorisation dans Microsoft Defender pour point de terminaison. Cela empeche les blocages SmartScreen pour les URLs de simulation. Une invite de connexion apparaitra sous peu."
+        "defender_endpoint_remove_intro" = "Ce script supprimera les indicateurs d'autorisation ATTACK Simulator de Microsoft Defender pour point de terminaison. Une invite de connexion apparaitra sous peu."
+        "defender_endpoint_check_intro" = "Ce script verifiera les indicateurs d'autorisation ATTACK Simulator dans Microsoft Defender pour point de terminaison. Une invite de connexion apparaitra sous peu."
+        "defender_endpoint_label" = " - Defender pour point de terminaison: Ajouter des indicateurs d'autorisation pour {0} domaines et {1} IPs pour eviter les blocages SmartScreen"
+
         # Allowed Senders
         "invalid_domain" = "Format de domaine invalide: {0}"
         "updated_antispam_policy" = "La politique antispam entrante par defaut a ete mise a jour avec les nouveaux domaines autorises."
@@ -626,7 +761,7 @@ $script:Translations = @{
         "review_confirm" = "Veuillez verifier les parametres et confirmer"
 
         # Whitelist
-        "whitelist_intro" = "Ce script ajoutera ATTACK Simulator a la liste blanche d'Office 365. Ce script combine les scripts suivants: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1 et _defender-add.ps1. Une invite de connexion apparaitra sous peu."
+        "whitelist_intro" = "Ce script ajoutera ATTACK Simulator a la liste blanche d'Office 365. Ce script combine les scripts suivants: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1, _defender-add.ps1 et _defender-endpoint-add.ps1. Deux invites de connexion apparaitront (Exchange Online et Microsoft Graph)."
         "done_wait" = "Termine. Veuillez patienter 10 minutes pour que les parametres soient propages."
         "error_occurred" = "Une erreur s'est produite. Veuillez reessayer."
 
@@ -712,6 +847,33 @@ $script:Translations = @{
         "removing_defender_settings" = "ATTACK Simulator Einstellungen werden aus Microsoft 365 Defender entfernt..."
         "checking_defender_settings" = "ATTACK Simulator Einstellungen werden in Microsoft 365 Defender ueberprueft..."
 
+        # Defender for Endpoint (TiIndicators)
+        "graph_module_not_installed" = "Das Modul Microsoft.Graph.Security ist nicht installiert."
+        "install_graph_module_prompt" = "Moechten Sie es jetzt installieren? (Y/n)"
+        "graph_module_required" = "Das Modul Microsoft.Graph.Security ist erforderlich. Bitte installieren Sie es manuell."
+        "connecting_defender_endpoint" = "Verbindung zu Microsoft Defender fuer Endpunkt wird hergestellt..."
+        "connected_defender_endpoint" = "Verbunden mit Microsoft Defender fuer Endpunkt."
+        "adding_defender_endpoint_indicators" = "ATTACK Simulator Indikatoren werden zu Microsoft Defender fuer Endpunkt hinzugefuegt..."
+        "removing_defender_endpoint_indicators" = "ATTACK Simulator Indikatoren werden aus Microsoft Defender fuer Endpunkt entfernt..."
+        "checking_defender_endpoint_indicators" = "ATTACK Simulator Indikatoren werden in Microsoft Defender fuer Endpunkt ueberprueft..."
+        "indicator_added_domain" = "Erlaubnisindikator fuer Domain hinzugefuegt: {0}"
+        "indicator_added_ip" = "Erlaubnisindikator fuer IP hinzugefuegt: {0}"
+        "indicator_exists_domain" = "Erlaubnisindikator existiert bereits fuer Domain: {0}"
+        "indicator_exists_ip" = "Erlaubnisindikator existiert bereits fuer IP: {0}"
+        "indicator_removed_domain" = "Erlaubnisindikator fuer Domain entfernt: {0}"
+        "indicator_removed_ip" = "Erlaubnisindikator fuer IP entfernt: {0}"
+        "missing_indicators_domains" = "Die folgenden Domain-Indikatoren fehlen in Defender fuer Endpunkt:"
+        "missing_indicators_ips" = "Die folgenden IP-Indikatoren fehlen in Defender fuer Endpunkt:"
+        "all_domain_indicators_present" = "Alle Domain-Indikatoren sind in Defender fuer Endpunkt vorhanden."
+        "all_ip_indicators_present" = "Alle IP-Indikatoren sind in Defender fuer Endpunkt vorhanden."
+        "failed_add_indicator" = "Fehler beim Hinzufuegen des Indikators fuer {0}: {1}"
+        "failed_remove_indicator" = "Fehler beim Entfernen des Indikators fuer {0}: {1}"
+        "no_indicators_found" = "Keine ATTACK Simulator Indikatoren in Defender fuer Endpunkt gefunden."
+        "defender_endpoint_add_intro" = "Dieses Skript wird die ATTACK Simulator Domains und IPs als Erlaubnisindikatoren in Microsoft Defender fuer Endpunkt hinzufuegen. Dies verhindert SmartScreen-Blockierungen fuer Simulations-URLs. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "defender_endpoint_remove_intro" = "Dieses Skript wird die ATTACK Simulator Erlaubnisindikatoren aus Microsoft Defender fuer Endpunkt entfernen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "defender_endpoint_check_intro" = "Dieses Skript wird die ATTACK Simulator Erlaubnisindikatoren in Microsoft Defender fuer Endpunkt ueberpruefen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "defender_endpoint_label" = " - Defender fuer Endpunkt: Erlaubnisindikatoren fuer {0} Domains und {1} IPs hinzufuegen, um SmartScreen-Blockierungen zu verhindern"
+
         # Allowed Senders
         "invalid_domain" = "Ungueltiges Domainformat: {0}"
         "updated_antispam_policy" = "Die Standard-Antispam-Eingangsrichtlinie wurde mit den neuen erlaubten Domains aktualisiert."
@@ -756,7 +918,7 @@ $script:Translations = @{
         "review_confirm" = "Bitte ueberpruefen Sie die Einstellungen und bestaetigen Sie"
 
         # Whitelist
-        "whitelist_intro" = "Dieses Skript wird ATTACK Simulator zur Office 365 Whitelist hinzufuegen. Dieses Skript kombiniert folgende Skripte: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1 und _defender-add.ps1. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "whitelist_intro" = "Dieses Skript wird ATTACK Simulator zur Office 365 Whitelist hinzufuegen. Dieses Skript kombiniert folgende Skripte: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1, _defender-add.ps1 und _defender-endpoint-add.ps1. Zwei Anmeldeaufforderungen erscheinen (Exchange Online und Microsoft Graph)."
         "done_wait" = "Fertig. Bitte warten Sie 10 Minuten, bis die Einstellungen uebernommen wurden."
         "error_occurred" = "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
 

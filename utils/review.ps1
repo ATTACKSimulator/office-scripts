@@ -17,6 +17,7 @@ function review {
     Write-Host (t "defender_ips_label" @($ips.Length, ($ips -join ', '))) -ForegroundColor Blue
     Write-Host (t "defender_email_domains_label" @($emailDomains.Length, ($emailDomains -join ', '))) -ForegroundColor Blue
     Write-Host (t "defender_landing_domains_label" @($landingDomains.Length, ($landingDomains -join ', '))) -ForegroundColor Blue
+    Write-Host (t "defender_endpoint_label" @($allDomainsCount, $ips.Length)) -ForegroundColor Blue
     Write-Host ""
     prompt -message (t "review_confirm")
 }
