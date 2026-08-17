@@ -1,97 +1,53 @@
-function getSafeUrlPatterns {
-    param(
-        [string[]]$urls,
-        [string[]]$exactUrls = @()
-    )
-
-    $wildcardPatterns = $urls | ForEach-Object {
-        $url = $_.Trim().ToLowerInvariant()
-        if ($url) {
-            "$url/*"
-            "*.$url/*"
-        }
-    }
-    $exactPatterns = $exactUrls | ForEach-Object {
-        $url = $_.Trim().ToLowerInvariant()
-        if ($url) {
-            "$url/*"
-        }
-    }
-
-    return @($wildcardPatterns + $exactPatterns | Where-Object { $_ } | Select-Object -Unique)
-}
-
-function getLegacyExactUrlWildcardPatterns {
-    param(
-        [string[]]$exactUrls = @()
-    )
-
-    return @($exactUrls | ForEach-Object {
-        $url = $_.Trim().ToLowerInvariant()
-        if ($url) {
-            "*.$url/*"
-        }
-    } | Where-Object { $_ } | Select-Object -Unique)
-}
-
 function addSafeUrls {
     param(
-        [string[]]$urls,
-        [string[]]$exactUrls = @()
+        [string[]]$urls
     )
 
-    $existingUrls = Get-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Allow | Select-Object -ExpandProperty Value
-
-    foreach ($pattern in (getSafeUrlPatterns -urls $urls -exactUrls $exactUrls)) {
-        if ($existingUrls -contains $pattern) {
-            Write-Host (t "url_already_exists" $pattern) -ForegroundColor Yellow
-        } else {
-            Write-Host (t "adding_url" $pattern)
-            New-TenantAllowBlockListItems -Allow -ListType Url -ListSubType AdvancedDelivery -Entries $pattern -NoExpiration
-        }
-    }
-
-    # Older script versions created wildcard entries for exact branded tracking hosts.
-    # Remove only those known legacy entries; landing page wildcards remain valid.
-    foreach ($legacyPattern in (getLegacyExactUrlWildcardPatterns -exactUrls $exactUrls)) {
-        if ($existingUrls -contains $legacyPattern) {
-            Write-Host (t "removing_url" $legacyPattern)
-            Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $legacyPattern
-        }
+    foreach ($url in $urls) {
+        $firstUrl = $url + "/*"
+        Write-Host (t "adding_url" $firstUrl)
+        New-TenantAllowBlockListItems -Allow -ListType Url -ListSubType AdvancedDelivery -Entries $firstUrl -NoExpiration
+        $secondUrl = "*." + $url + "/*"
+        Write-Host (t "adding_url" $secondUrl)
+        New-TenantAllowBlockListItems -Allow -ListType Url -ListSubType AdvancedDelivery -Entries $secondUrl -NoExpiration
     }
 }
 
 function removeSafeUrls {
     param(
-        [string[]]$urls,
-        [string[]]$exactUrls = @()
+        [string[]]$urls
     )
 
-    $ownedPatterns = @(
-        (getSafeUrlPatterns -urls $urls -exactUrls $exactUrls) +
-        (getLegacyExactUrlWildcardPatterns -exactUrls $exactUrls) |
-            Select-Object -Unique
-    )
-    foreach ($pattern in $ownedPatterns) {
-        Write-Host (t "removing_url" $pattern)
-        Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $pattern
+    foreach ($url in $urls) {
+        $firstUrl = $url + "/*"
+        Write-Host (t "removing_url" $firstUrl)
+        Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $firstUrl
+        $secondUrl = "*." + $url + "/*"
+        Write-Host (t "removing_url" $secondUrl)
+        Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $secondUrl
     }
 }
 
 function checkSafeUrls {
     param(
-        [string[]]$urls,
-        [string[]]$exactUrls = @()
+        [string[]]$urls
     )
 
     $safeUrls = Get-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Allow | Select-Object -ExpandProperty Value
 
     Write-Host (t "urls_in_list")
-    foreach ($pattern in (getSafeUrlPatterns -urls $urls -exactUrls $exactUrls)) {
-        if ($safeUrls -contains $pattern) {
-            Write-Host "$pattern" -ForegroundColor green
+    foreach ($url in $urls) {
+        $firstUrl = $url + "/*"
+        $secondUrl = "*." + $url + "/*"
+        if ($safeUrls -contains $firstUrl) {
+            Write-Host "$firstUrl" -ForegroundColor green
         } else {
-            Write-Host "$pattern" -ForegroundColor red
+            Write-Host "$firstUrl" -ForegroundColor red
+        }
+        if ($safeUrls -contains $secondUrl) {
+            Write-Host "$secondUrl" -ForegroundColor green
+        } else {
+            Write-Host "$secondUrl" -ForegroundColor red
         }
     }
 }

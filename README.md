@@ -47,7 +47,7 @@ The full `whitelist.ps1` workflow configures:
 3. **Mailbox safe senders** — adds the domains to mailbox safe-sender lists.
 4. **Safe URLs** — allows simulation URLs in the Tenant Allow/Block List using the `AdvancedDelivery` subtype.
 5. **Connection Filter** — adds the current ATTACK Simulator sending IPs to the default IP allow list.
-6. **Advanced Delivery** — creates or updates the third-party phishing simulation rule with the current sending IPs and the real Mailman DKIM domains.
+6. **Advanced Delivery** — creates or updates the third-party phishing simulation rule with the current sending IPs and `ats.<email-domain>` values, matching the original working office-scripts implementation.
 
 Before applying changes, the script displays the IPs, domains, URLs, and policies it plans to update.
 
@@ -60,11 +60,12 @@ The names are similar, but they are separate Microsoft 365 mechanisms. These scr
 | **Safe URLs** | Tenant Allow/Block List, URL allow entries with subtype `AdvancedDelivery` | Tells Microsoft Defender that the URLs belong to an authorized non-Microsoft phishing simulation. |
 | **Safe Links** | Safe Links policies and their `DoNotRewriteUrls` lists | Microsoft time-of-click protection. Supported Outlook clients can call Safe Links through an API even when the visible URL is not wrapped. |
 
-For email phishing simulations, Advanced Delivery is the authoritative configuration:
+The implementation intentionally mirrors the original working ATTACK Simulator office-scripts project:
 
-- Microsoft matches the actual source IP together with either the `5321.MailFrom` domain or the DKIM signing domain.
-- Mailman signs using the sender domain itself. The legacy SendGrid convention `ats.<domain>` must not be used.
-- Advanced Delivery prevents Safe Links from blocking or detonating URLs in recognized simulation messages, although URLs can remain wrapped.
+- Safe URLs are stored in the Tenant Allow/Block List with subtype `AdvancedDelivery`.
+- Only downloaded or explicitly entered landing page domains are added as Safe URLs.
+- The phishing simulation rule uses the downloaded sending IPs and `ats.<email-domain>` values.
+- Safe Links policies are not modified.
 - Microsoft warns that adding email phishing simulation URLs to `DoNotRewriteUrls` can produce unwanted URL-click alerts. The scripts therefore leave all Safe Links policies unchanged.
 - Outlook for Mac 16.74 or later and Outlook for Windows 16.0.15317.10000 or later can still show **Verifying link** while performing an API-only Safe Links check. This does not by itself mean Advanced Delivery failed.
 
@@ -77,7 +78,7 @@ Microsoft references:
 
 ## URL patterns
 
-The scripts intentionally distinguish landing page domains from branded tracking hosts.
+The scripts add only landing page domains to the Advanced Delivery URL list.
 
 For a landing page domain such as `training.example`, the scripts manage:
 
@@ -86,13 +87,7 @@ training.example/*
 *.training.example/*
 ```
 
-For a Mailman branded tracking host such as `links.sender.example`, the scripts manage only:
-
-```text
-links.sender.example/*
-```
-
-`*.links.sender.example/*` is not used and is never created by the current scripts. Older versions created that wildcard accidentally. Running the updated add or remove command cleans up those known legacy wildcard entries while preserving valid landing page wildcards.
+Branded tracking hosts such as `links.sender.example` are not synthesized or added by `safe-urls`.
 
 ## Available commands
 
@@ -157,7 +152,7 @@ To remove the ATTACK Simulator configuration, run:
 ./_defender-remove.ps1
 ```
 
-The Safe URLs command removes current ATTACK Simulator-owned Advanced Delivery URL patterns and legacy `*.links.<domain>/*` entries. It never changes customer Safe Links policies or exclusions.
+The Safe URLs command removes the exact and wildcard Advanced Delivery URL patterns generated from the current landing page domains. It never changes customer Safe Links policies or exclusions.
 
 The Defender remove command removes the configured ATTACK Simulator IPs from the default Connection Filter policy and removes the existing third-party phishing simulation Advanced Delivery rule. Review the displayed plan before confirming removal.
 
@@ -165,7 +160,7 @@ The Defender remove command removes the configured ATTACK Simulator IPs from the
 
 ### Outlook displays Verifying link
 
-Supported Outlook clients can perform a Safe Links API call at time of click without rewriting the visible URL. Confirm that the message matches Advanced Delivery by comparing the source IP and the `smtp.mailfrom` or DKIM `header.d` value from the received message with the tenant's Advanced Delivery configuration.
+Supported Outlook clients can perform a Safe Links API call at time of click without rewriting the visible URL. The scripts deliberately leave Safe Links policies unchanged.
 
 Do not add the simulation URL to `DoNotRewriteUrls` as a workaround. Microsoft documents that doing so can produce unwanted URL-click alerts for phishing simulations.
 

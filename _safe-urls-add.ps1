@@ -10,8 +10,6 @@ prompt -message (t "safe_urls_add_intro")
 connect
 
 $landingDomains = landingDomains
-$emailDomains = emailDomains
-$trackingDomains = $emailDomains | ForEach-Object { "links.$_" }
-addSafeUrls -urls $landingDomains -exactUrls $trackingDomains
+addSafeUrls -urls $landingDomains
 
 Write-Host (t "done_wait") -ForegroundColor green

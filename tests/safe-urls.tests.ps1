@@ -12,7 +12,7 @@ function t {
     return $key
 }
 
-$script:ExistingUrls = @("*.links.mail.example/*")
+$script:ExistingUrls = @("landing.example/*", "*.landing.example/*")
 $script:AddedUrls = @()
 $script:RemovedUrls = @()
 
@@ -33,23 +33,15 @@ function Remove-TenantAllowBlockListItems {
 
 . "$PSScriptRoot/../utils/safe-urls.ps1"
 
-$patterns = @(getSafeUrlPatterns `
-    -urls @("Landing.Example", "landing.example") `
-    -exactUrls @("links.mail.example"))
-assertTrue ($patterns.Count -eq 3) "patterns must be normalized and unique"
-assertTrue ($patterns -contains "landing.example/*") "landing page exact pattern is missing"
-assertTrue ($patterns -contains "*.landing.example/*") "landing page wildcard pattern is missing"
-assertTrue ($patterns -contains "links.mail.example/*") "tracking exact pattern is missing"
-assertTrue ($patterns -notcontains "*.links.mail.example/*") "tracking domains must never receive a wildcard pattern"
+addSafeUrls -urls @("landing.example")
+assertTrue ($script:AddedUrls.Count -eq 2) "add must create the two patterns used by the original project"
+assertTrue ($script:AddedUrls -contains "landing.example/*") "add must create the exact landing pattern"
+assertTrue ($script:AddedUrls -contains "*.landing.example/*") "add must create the landing wildcard pattern"
+assertTrue (@($script:AddedUrls | Where-Object { $_ -like "*links.*" }).Count -eq 0) "safe URLs must not synthesize branded tracking domains"
 
-addSafeUrls -urls @("landing.example") -exactUrls @("links.mail.example")
-assertTrue ($script:AddedUrls.Count -eq 3) "add must submit the exact set of URL patterns"
-assertTrue ($script:AddedUrls -notcontains "*.links.mail.example/*") "add must not submit wildcard tracking URLs"
-assertTrue ($script:RemovedUrls -contains "*.links.mail.example/*") "add must clean up legacy wildcard tracking URLs"
-
-$script:RemovedUrls = @()
-removeSafeUrls -urls @("landing.example") -exactUrls @("links.mail.example")
-assertTrue ($script:RemovedUrls.Count -eq 4) "remove must target current and legacy owned URL patterns"
-assertTrue ($script:RemovedUrls -contains "*.links.mail.example/*") "remove must clean up legacy wildcard tracking URLs"
+removeSafeUrls -urls @("landing.example")
+assertTrue ($script:RemovedUrls.Count -eq 2) "remove must target the two original landing patterns"
+assertTrue ($script:RemovedUrls -contains "landing.example/*") "remove must target the exact landing pattern"
+assertTrue ($script:RemovedUrls -contains "*.landing.example/*") "remove must target the landing wildcard pattern"
 
 Write-Host "safe URL tests passed"

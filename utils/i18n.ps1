@@ -138,7 +138,7 @@ $script:Translations = @{
         "error_occurred" = "An error occurred. Please try again."
 
         # Individual scripts
-        "safe_urls_add_intro" = "This script will add ATTACK Simulator landing page and branded tracking URLs to the Advanced Delivery URL allow list. Safe Links policies are not modified. A login prompt will appear shortly."
+        "safe_urls_add_intro" = "This script will add ATTACK Simulator landing page URLs to the Advanced Delivery URL allow list. Safe Links policies are not modified. A login prompt will appear shortly."
         "safe_urls_remove_intro" = "This script will remove only ATTACK Simulator-owned entries from the Advanced Delivery URL allow list. Safe Links policies are not modified. A login prompt will appear shortly."
         "safe_urls_check_intro" = "This script will check ATTACK Simulator entries in the Advanced Delivery URL allow list. A login prompt will appear shortly."
         "allowed_senders_add_intro" = "This script will add ATTACK Simulator domains to the default spam filter policy. A login prompt will appear shortly."

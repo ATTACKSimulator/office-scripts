@@ -10,7 +10,5 @@ prompt -message (t "safe_urls_remove_intro")
 connect
 
 $landingDomains = landingDomains
-$emailDomains = emailDomains
-$trackingDomains = $emailDomains | ForEach-Object { "links.$_" }
 
-removeSafeUrls -urls $landingDomains -exactUrls $trackingDomains
+removeSafeUrls -urls $landingDomains

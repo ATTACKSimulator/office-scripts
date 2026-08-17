@@ -24,13 +24,12 @@ review -emailDomains $emailDomains -landingDomains $landingDomains -ips $ips
 connect
 
 $allDomains = $emailDomains + $landingDomains | Select-Object -Unique
-$trackingDomains = $emailDomains | ForEach-Object { "links.$_" }
 
 try {
     addAllowedSenders -domains $allDomains
     addTransportRule
     addSafeSenders -domains $allDomains
-    addSafeUrls -urls $landingDomains -exactUrls $trackingDomains
+    addSafeUrls -urls $landingDomains
     addDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains
 
     Write-Host (t "done_wait") -ForegroundColor green

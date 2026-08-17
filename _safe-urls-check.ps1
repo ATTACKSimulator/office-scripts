@@ -10,7 +10,5 @@ prompt -message (t "safe_urls_check_intro")
 connect
 
 $landingDomains = landingDomains
-$emailDomains = emailDomains
-$trackingDomains = $emailDomains | ForEach-Object { "links.$_" }
 
-checkSafeUrls -urls $landingDomains -exactUrls $trackingDomains
+checkSafeUrls -urls $landingDomains

@@ -66,17 +66,6 @@ function checkSimulationData {
     return $toAdd, $toRemove
 }
 
-function getSimulationSenderDomains {
-    param (
-        [Parameter(Mandatory=$true)]
-        [string[]]$emailDomains
-    )
-
-    return @($emailDomains | ForEach-Object {
-        $_.Trim().ToLowerInvariant()
-    } | Where-Object { $_ } | Select-Object -Unique)
-}
-
 function addAdvancedDeliverySettings {
     param (
         [Parameter(Mandatory=$true)]
@@ -85,10 +74,7 @@ function addAdvancedDeliverySettings {
         [string[]]$ips
     )
 
-    # Advanced Delivery must match the actual 5321.MailFrom or DKIM domain.
-    # Mailman signs with the sender domain itself; the legacy ats.<domain>
-    # convention belonged to the previous SendGrid setup and does not match.
-    $SimulationSenderDomains = getSimulationSenderDomains -emailDomains $emailDomains
+    $SimulationSenderDomains = $emailDomains | ForEach-Object { "ats.$_" }
 
     # Check if the simulation already exists
     $existingSimulation = Get-ExoPhishSimOverrideRule
@@ -104,24 +90,7 @@ function addAdvancedDeliverySettings {
             return
         }
 
-        $update = @{
-            Identity = $existingSimulation.Identity
-            ErrorAction = "Stop"
-        }
-        if ($ipsToAdd.Count -gt 0) {
-            $update.AddSenderIpRanges = $ipsToAdd
-        }
-        if ($ipsToRemove.Count -gt 0) {
-            $update.RemoveSenderIpRanges = $ipsToRemove
-        }
-        if ($domainsToAdd.Count -gt 0) {
-            $update.AddDomains = $domainsToAdd
-        }
-        if ($domainsToRemove.Count -gt 0) {
-            $update.RemoveDomains = $domainsToRemove
-        }
-
-        Set-ExoPhishSimOverrideRule @update
+        Set-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity -AddSenderIpRanges $ipsToAdd -RemoveSenderIpRanges $ipsToRemove -AddDomains $domainsToAdd -RemoveDomains $domainsToRemove
         Write-Host (t "added_ips_domains" @($ipsToAdd.Count, $domainsToAdd.Count)) -ForegroundColor green
         Write-Host (t "removed_ips_domains" @($ipsToRemove.Count, $domainsToRemove.Count)) -ForegroundColor green
         Write-Host (t "updated_phishing_simulation") -ForegroundColor green
@@ -165,7 +134,7 @@ function checkAdvancedDeliverySettings {
     $existingSimulation = Get-ExoPhishSimOverrideRule
 
     if ($existingSimulation) {
-        $SimulationSenderDomains = getSimulationSenderDomains -emailDomains $emailDomains
+        $SimulationSenderDomains = $emailDomains | ForEach-Object { "ats.$_" }
         Write-Host (t "checking_updates")
 
         $domainsToAdd, $domainsToRemove = checkSimulationData -existing $existingSimulation.Domains -expected $SimulationSenderDomains
