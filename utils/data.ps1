@@ -16,7 +16,8 @@ function emailDomains {
 }
 
 function landingDomains {
-    # Prompt the user if they want to add custom landing domains or use the default list
+    # Prompt the user if they want to add custom landing page domains or use the default list.
+    # Only an explicit Y opts in; Enter and every other response keep the default list.
     Write-Host (t "custom_landing_domains_prompt") -ForegroundColor Magenta
     $response = Read-Host
 

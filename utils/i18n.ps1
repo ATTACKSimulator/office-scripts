@@ -17,13 +17,13 @@ $script:Translations = @{
         "download_failed" = "Failed to download data from {0}. Error: {1}"
         "downloading_domains" = "Downloading the list of domains from ATTACK Simulator..."
         "downloading_ips" = "Downloading the list of IP addresses from ATTACK Simulator..."
-        "downloading_landing_domains" = "Downloading the list of landing domains from ATTACK Simulator..."
+        "downloading_landing_domains" = "Downloading the list of landing page domains from ATTACK Simulator..."
 
         # Data/Custom
-        "custom_email_domains_prompt" = "[?] Would you like to add custom email domains? (Y/n)"
-        "custom_landing_domains_prompt" = "[?] Would you like to add custom landing domains? (Y/n)"
+        "custom_email_domains_prompt" = "[?] Would you like to add custom email domains? (y/N)"
+        "custom_landing_domains_prompt" = "[?] Would you like to add custom landing page domains? (y/N)"
         "enter_custom_email_domains" = "Please type your custom email domains."
-        "enter_custom_landing_domains" = "Please type your custom landing pages domains."
+        "enter_custom_landing_domains" = "Please type your custom landing page domains."
         "enter_domains_comma_separated" = "Please enter the custom domains separated by commas."
         "custom_domains_added" = "Custom domains added successfully."
         "invalid_domain_custom" = "Invalid domain: {0}"
@@ -136,7 +136,7 @@ $script:Translations = @{
         "safe_links_policy_label" = " - Safe Links policies: preserve existing settings and add {0} ATTACK Simulator URL exclusions"
         "defender_ips_label" = " - Defender: Add the following IPs to the IP Allow List ({0}): {1}"
         "defender_email_domains_label" = " - Defender: Add the following email domains to the Allow List ({0}): {1}"
-        "defender_landing_domains_label" = " - Defender: Add the following landing domains to the Allow List ({0}): {1}"
+        "defender_landing_domains_label" = " - Defender: Add the following landing page domains to the Allow List ({0}): {1}"
         "review_confirm" = "Please review the settings and confirm"
 
         # Whitelist
@@ -181,13 +181,13 @@ $script:Translations = @{
         "download_failed" = "Error al descargar datos de {0}. Error: {1}"
         "downloading_domains" = "Descargando la lista de dominios de ATTACK Simulator..."
         "downloading_ips" = "Descargando la lista de direcciones IP de ATTACK Simulator..."
-        "downloading_landing_domains" = "Descargando la lista de dominios de destino de ATTACK Simulator..."
+        "downloading_landing_domains" = "Descargando la lista de dominios de paginas de destino de ATTACK Simulator..."
 
         # Data/Custom
-        "custom_email_domains_prompt" = "[?] Desea agregar dominios de correo personalizados? (Y/n)"
-        "custom_landing_domains_prompt" = "[?] Desea agregar dominios de destino personalizados? (Y/n)"
+        "custom_email_domains_prompt" = "[?] Desea agregar dominios de correo personalizados? (y/N)"
+        "custom_landing_domains_prompt" = "[?] Desea agregar dominios de paginas de destino personalizados? (y/N)"
         "enter_custom_email_domains" = "Por favor escriba sus dominios de correo personalizados."
-        "enter_custom_landing_domains" = "Por favor escriba sus dominios de paginas de destino personalizados."
+        "enter_custom_landing_domains" = "Por favor escriba sus dominios personalizados de paginas de destino."
         "enter_domains_comma_separated" = "Por favor ingrese los dominios personalizados separados por comas."
         "custom_domains_added" = "Dominios personalizados agregados exitosamente."
         "invalid_domain_custom" = "Dominio invalido: {0}"
@@ -293,7 +293,7 @@ $script:Translations = @{
         "safe_urls_label" = " - URLs Seguras ({0}): {1}"
         "defender_ips_label" = " - Defender: Agregar las siguientes IPs a la lista de IPs permitidas ({0}): {1}"
         "defender_email_domains_label" = " - Defender: Agregar los siguientes dominios de correo a la lista de permitidos ({0}): {1}"
-        "defender_landing_domains_label" = " - Defender: Agregar los siguientes dominios de destino a la lista de permitidos ({0}): {1}"
+        "defender_landing_domains_label" = " - Defender: Agregar los siguientes dominios de paginas de destino a la lista de permitidos ({0}): {1}"
         "review_confirm" = "Por favor revise la configuracion y confirme"
 
         # Whitelist
@@ -338,13 +338,13 @@ $script:Translations = @{
         "download_failed" = "Eroare la descarcarea datelor de la {0}. Eroare: {1}"
         "downloading_domains" = "Se descarca lista de domenii de la ATTACK Simulator..."
         "downloading_ips" = "Se descarca lista de adrese IP de la ATTACK Simulator..."
-        "downloading_landing_domains" = "Se descarca lista de domenii de destinatie de la ATTACK Simulator..."
+        "downloading_landing_domains" = "Se descarca lista de domenii pentru pagini de destinatie de la ATTACK Simulator..."
 
         # Data/Custom
-        "custom_email_domains_prompt" = "[?] Doriti sa adaugati domenii de email personalizate? (Y/n)"
-        "custom_landing_domains_prompt" = "[?] Doriti sa adaugati domenii de destinatie personalizate? (Y/n)"
+        "custom_email_domains_prompt" = "[?] Doriti sa adaugati domenii de email personalizate? (y/N)"
+        "custom_landing_domains_prompt" = "[?] Doriti sa adaugati domenii personalizate pentru pagini de destinatie? (y/N)"
         "enter_custom_email_domains" = "Va rugam introduceti domeniile de email personalizate."
-        "enter_custom_landing_domains" = "Va rugam introduceti domeniile paginilor de destinatie personalizate."
+        "enter_custom_landing_domains" = "Va rugam introduceti domeniile personalizate pentru pagini de destinatie."
         "enter_domains_comma_separated" = "Va rugam introduceti domeniile personalizate separate prin virgula."
         "custom_domains_added" = "Domeniile personalizate au fost adaugate cu succes."
         "invalid_domain_custom" = "Domeniu invalid: {0}"
@@ -450,7 +450,7 @@ $script:Translations = @{
         "safe_urls_label" = " - URL-uri Sigure ({0}): {1}"
         "defender_ips_label" = " - Defender: Adaugare urmatoarele IP-uri in lista de IP-uri permise ({0}): {1}"
         "defender_email_domains_label" = " - Defender: Adaugare urmatoarele domenii de email in lista de permise ({0}): {1}"
-        "defender_landing_domains_label" = " - Defender: Adaugare urmatoarele domenii de destinatie in lista de permise ({0}): {1}"
+        "defender_landing_domains_label" = " - Defender: Adaugare urmatoarele domenii pentru pagini de destinatie in lista de permise ({0}): {1}"
         "review_confirm" = "Va rugam sa revizuiti setarile si sa confirmati"
 
         # Whitelist
@@ -495,13 +495,13 @@ $script:Translations = @{
         "download_failed" = "Apotychian i lipsi dedomenon apo {0}. Sfalma: {1}"
         "downloading_domains" = "Lipsi listas domains apo to ATTACK Simulator..."
         "downloading_ips" = "Lipsi listas diefthynseon IP apo to ATTACK Simulator..."
-        "downloading_landing_domains" = "Lipsi listas domains proorismon apo to ATTACK Simulator..."
+        "downloading_landing_domains" = "Lipsi listas domains selidon proorismou apo to ATTACK Simulator..."
 
         # Data/Custom
-        "custom_email_domains_prompt" = "[?] Thelete na prosthesete prosarmosyena domains email? (Y/n)"
-        "custom_landing_domains_prompt" = "[?] Thelete na prosthesete prosarmosyena domains proorismon? (Y/n)"
+        "custom_email_domains_prompt" = "[?] Thelete na prosthesete prosarmosyena domains email? (y/N)"
+        "custom_landing_domains_prompt" = "[?] Thelete na prosthesete prosarmosyena domains selidon proorismou? (y/N)"
         "enter_custom_email_domains" = "Parakalw pliktrologiste ta prosarmosyena domains email sas."
-        "enter_custom_landing_domains" = "Parakalw pliktrologiste ta prosarmosyena domains selidon proorismon sas."
+        "enter_custom_landing_domains" = "Parakalw pliktrologiste ta prosarmosyena domains selidon proorismou sas."
         "enter_domains_comma_separated" = "Parakalw eisagete ta prosarmosyena domains chorismena me kommata."
         "custom_domains_added" = "Ta prosarmosyena domains prostethikan me epitychia."
         "invalid_domain_custom" = "Mi egkyro domain: {0}"
@@ -607,7 +607,7 @@ $script:Translations = @{
         "safe_urls_label" = " - Asfaleis URL ({0}): {1}"
         "defender_ips_label" = " - Defender: Prosthiki ton akolouthon IP sti lista epitrepomonon IP ({0}): {1}"
         "defender_email_domains_label" = " - Defender: Prosthiki ton akolouthon domains email sti lista epitrepomonon ({0}): {1}"
-        "defender_landing_domains_label" = " - Defender: Prosthiki ton akolouthon domains proorismon sti lista epitrepomonon ({0}): {1}"
+        "defender_landing_domains_label" = " - Defender: Prosthiki ton akolouthon domains selidon proorismou sti lista epitrepomonon ({0}): {1}"
         "review_confirm" = "Parakalw elegxte tis rythmiseis kai epibebaioste"
 
         # Whitelist
@@ -652,11 +652,11 @@ $script:Translations = @{
         "download_failed" = "Echec du telechargement des donnees depuis {0}. Erreur: {1}"
         "downloading_domains" = "Telechargement de la liste des domaines depuis ATTACK Simulator..."
         "downloading_ips" = "Telechargement de la liste des adresses IP depuis ATTACK Simulator..."
-        "downloading_landing_domains" = "Telechargement de la liste des domaines de destination depuis ATTACK Simulator..."
+        "downloading_landing_domains" = "Telechargement de la liste des domaines de pages de destination depuis ATTACK Simulator..."
 
         # Data/Custom
-        "custom_email_domains_prompt" = "[?] Souhaitez-vous ajouter des domaines email personnalises? (Y/n)"
-        "custom_landing_domains_prompt" = "[?] Souhaitez-vous ajouter des domaines de destination personnalises? (Y/n)"
+        "custom_email_domains_prompt" = "[?] Souhaitez-vous ajouter des domaines email personnalises? (y/N)"
+        "custom_landing_domains_prompt" = "[?] Souhaitez-vous ajouter des domaines de pages de destination personnalises? (y/N)"
         "enter_custom_email_domains" = "Veuillez saisir vos domaines email personnalises."
         "enter_custom_landing_domains" = "Veuillez saisir vos domaines de pages de destination personnalises."
         "enter_domains_comma_separated" = "Veuillez entrer les domaines personnalises separes par des virgules."
@@ -764,7 +764,7 @@ $script:Translations = @{
         "safe_urls_label" = " - URLs Securisees ({0}): {1}"
         "defender_ips_label" = " - Defender: Ajouter les IP suivantes a la liste des IP autorisees ({0}): {1}"
         "defender_email_domains_label" = " - Defender: Ajouter les domaines email suivants a la liste des autorises ({0}): {1}"
-        "defender_landing_domains_label" = " - Defender: Ajouter les domaines de destination suivants a la liste des autorises ({0}): {1}"
+        "defender_landing_domains_label" = " - Defender: Ajouter les domaines de pages de destination suivants a la liste des autorises ({0}): {1}"
         "review_confirm" = "Veuillez verifier les parametres et confirmer"
 
         # Whitelist
@@ -809,13 +809,13 @@ $script:Translations = @{
         "download_failed" = "Fehler beim Herunterladen der Daten von {0}. Fehler: {1}"
         "downloading_domains" = "Liste der Domains von ATTACK Simulator wird heruntergeladen..."
         "downloading_ips" = "Liste der IP-Adressen von ATTACK Simulator wird heruntergeladen..."
-        "downloading_landing_domains" = "Liste der Ziel-Domains von ATTACK Simulator wird heruntergeladen..."
+        "downloading_landing_domains" = "Liste der Landingpage-Domains von ATTACK Simulator wird heruntergeladen..."
 
         # Data/Custom
-        "custom_email_domains_prompt" = "[?] Moechten Sie benutzerdefinierte E-Mail-Domains hinzufuegen? (Y/n)"
-        "custom_landing_domains_prompt" = "[?] Moechten Sie benutzerdefinierte Ziel-Domains hinzufuegen? (Y/n)"
+        "custom_email_domains_prompt" = "[?] Moechten Sie benutzerdefinierte E-Mail-Domains hinzufuegen? (y/N)"
+        "custom_landing_domains_prompt" = "[?] Moechten Sie benutzerdefinierte Landingpage-Domains hinzufuegen? (y/N)"
         "enter_custom_email_domains" = "Bitte geben Sie Ihre benutzerdefinierten E-Mail-Domains ein."
-        "enter_custom_landing_domains" = "Bitte geben Sie Ihre benutzerdefinierten Zielseiten-Domains ein."
+        "enter_custom_landing_domains" = "Bitte geben Sie Ihre benutzerdefinierten Landingpage-Domains ein."
         "enter_domains_comma_separated" = "Bitte geben Sie die benutzerdefinierten Domains durch Kommas getrennt ein."
         "custom_domains_added" = "Benutzerdefinierte Domains erfolgreich hinzugefuegt."
         "invalid_domain_custom" = "Ungueltige Domain: {0}"
@@ -921,7 +921,7 @@ $script:Translations = @{
         "safe_urls_label" = " - Sichere URLs ({0}): {1}"
         "defender_ips_label" = " - Defender: Folgende IPs zur IP-Erlaubnisliste hinzufuegen ({0}): {1}"
         "defender_email_domains_label" = " - Defender: Folgende E-Mail-Domains zur Erlaubnisliste hinzufuegen ({0}): {1}"
-        "defender_landing_domains_label" = " - Defender: Folgende Ziel-Domains zur Erlaubnisliste hinzufuegen ({0}): {1}"
+        "defender_landing_domains_label" = " - Defender: Folgende Landingpage-Domains zur Erlaubnisliste hinzufuegen ({0}): {1}"
         "review_confirm" = "Bitte ueberpruefen Sie die Einstellungen und bestaetigen Sie"
 
         # Whitelist
