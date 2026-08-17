@@ -34,12 +34,6 @@ $script:Translations = @{
         "adding_url" = "Adding {0} to the safe urls list."
         "removing_url" = "Removing {0} from the safe urls list."
         "urls_in_list" = "The following urls are in the safe urls list:"
-        "safe_links_no_custom_policy" = "No editable custom Safe Links policy was found. Built-in, Standard, and Strict preset policies must be managed in the Microsoft Defender portal."
-        "safe_links_preset_warning" = "Preset Safe Links policies cannot be edited here and may take precedence: {0}"
-        "safe_links_policy_current" = "Safe Links policy '{0}' already contains every ATTACK Simulator exclusion."
-        "safe_links_policy_updated" = "Updated Safe Links policy '{0}' with {1} ATTACK Simulator exclusions."
-        "safe_links_policy_removed" = "Removed {1} ATTACK Simulator exclusions from Safe Links policy '{0}'."
-        "safe_links_policy_missing" = "Safe Links policy '{0}' is missing: {1}"
 
         # Defender
         "updated_connection_filter" = "Updated the default Connection Filter Policy with the new allowed IPs."
@@ -133,21 +127,20 @@ $script:Translations = @{
         "transport_rule_label" = " - Transport Rule: Add a transport rule to allow emails from ATTACK Simulator"
         "safe_senders_label" = " - Safe Senders ({0}): {1}"
         "safe_urls_label" = " - Safe URLs ({0}): {1}"
-        "safe_links_policy_label" = " - Safe Links policies: preserve existing settings and add {0} ATTACK Simulator URL exclusions"
         "defender_ips_label" = " - Defender: Add the following IPs to the IP Allow List ({0}): {1}"
         "defender_email_domains_label" = " - Defender: Add the following email domains to the Allow List ({0}): {1}"
         "defender_landing_domains_label" = " - Defender: Add the following landing page domains to the Allow List ({0}): {1}"
         "review_confirm" = "Please review the settings and confirm"
 
         # Whitelist
-        "whitelist_intro" = "This script will whitelist ATTACK Simulator in Office 365. It combines the transport rule, safe senders, safe URLs, Safe Links exclusions, allowed senders, Defender, and Defender for Endpoint operations. Two login prompts will appear (Exchange Online and Microsoft Graph)."
+        "whitelist_intro" = "This script will whitelist ATTACK Simulator in Office 365. It combines the transport rule, safe senders, Advanced Delivery URLs, allowed senders, and Microsoft 365 Defender operations. Safe Links policies are not modified. One Exchange Online login prompt will appear."
         "done_wait" = "Done. Please wait 10 minutes for settings to be propagated."
         "error_occurred" = "An error occurred. Please try again."
 
         # Individual scripts
-        "safe_urls_add_intro" = "This script will add ATTACK Simulator landing and branded tracking URLs to the Defender URL allow list and editable custom Safe Links policies. Existing Safe Links settings and customer exclusions are preserved. A login prompt will appear shortly."
-        "safe_urls_remove_intro" = "This script will remove only ATTACK Simulator-owned entries from the Defender URL allow list and editable custom Safe Links policies. A login prompt will appear shortly."
-        "safe_urls_check_intro" = "This script will check ATTACK Simulator entries in both the Defender URL allow list and editable custom Safe Links policies. A login prompt will appear shortly."
+        "safe_urls_add_intro" = "This script will add ATTACK Simulator landing page and branded tracking URLs to the Advanced Delivery URL allow list. Safe Links policies are not modified. A login prompt will appear shortly."
+        "safe_urls_remove_intro" = "This script will remove only ATTACK Simulator-owned entries from the Advanced Delivery URL allow list. Safe Links policies are not modified. A login prompt will appear shortly."
+        "safe_urls_check_intro" = "This script will check ATTACK Simulator entries in the Advanced Delivery URL allow list. A login prompt will appear shortly."
         "allowed_senders_add_intro" = "This script will add ATTACK Simulator domains to the default spam filter policy. A login prompt will appear shortly."
         "allowed_senders_remove_intro" = "This script will remove ATTACK Simulator domains from the default spam filter policy. A login prompt will appear shortly."
         "allowed_senders_check_intro" = "This script will check ATTACK Simulator domains in the default spam filter policy. A login prompt will appear shortly."
@@ -297,14 +290,14 @@ $script:Translations = @{
         "review_confirm" = "Por favor revise la configuracion y confirme"
 
         # Whitelist
-        "whitelist_intro" = "Este script agregara ATTACK Simulator a la lista blanca de Office 365. Este script combina los siguientes scripts: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1, _defender-add.ps1 y _defender-endpoint-add.ps1. Apareceran dos solicitudes de inicio de sesion (Exchange Online y Microsoft Graph)."
+        "whitelist_intro" = "Este script agregara ATTACK Simulator a la lista blanca de Office 365. Combina las reglas de transporte, remitentes seguros, URLs de Entrega avanzada, remitentes permitidos y Microsoft 365 Defender. Las politicas de Safe Links no se modifican. Aparecera una solicitud de inicio de sesion de Exchange Online."
         "done_wait" = "Listo. Por favor espere 10 minutos para que la configuracion se propague."
         "error_occurred" = "Ocurrio un error. Por favor intente de nuevo."
 
         # Individual scripts
-        "safe_urls_add_intro" = "Este script agregara los dominios de ATTACK Simulator a la lista de URLs seguras. Aparecera una solicitud de inicio de sesion en breve."
-        "safe_urls_remove_intro" = "Este script eliminara los dominios de ATTACK Simulator de la lista de URLs seguras. Aparecera una solicitud de inicio de sesion en breve."
-        "safe_urls_check_intro" = "Este script verificara los dominios de ATTACK Simulator en la lista de URLs seguras. Aparecera una solicitud de inicio de sesion en breve."
+        "safe_urls_add_intro" = "Este script agregara las URLs de ATTACK Simulator a la lista de URLs de Entrega avanzada. No modifica Safe Links. Aparecera una solicitud de inicio de sesion en breve."
+        "safe_urls_remove_intro" = "Este script eliminara solo las URLs propiedad de ATTACK Simulator de la lista de Entrega avanzada. No modifica Safe Links. Aparecera una solicitud de inicio de sesion en breve."
+        "safe_urls_check_intro" = "Este script verificara las URLs de ATTACK Simulator en la lista de Entrega avanzada. Aparecera una solicitud de inicio de sesion en breve."
         "allowed_senders_add_intro" = "Este script agregara los dominios de ATTACK Simulator a la politica de filtro de spam predeterminada. Aparecera una solicitud de inicio de sesion en breve."
         "allowed_senders_remove_intro" = "Este script eliminara los dominios de ATTACK Simulator de la politica de filtro de spam predeterminada. Aparecera una solicitud de inicio de sesion en breve."
         "allowed_senders_check_intro" = "Este script verificara los dominios de ATTACK Simulator en la politica de filtro de spam predeterminada. Aparecera una solicitud de inicio de sesion en breve."
@@ -454,14 +447,14 @@ $script:Translations = @{
         "review_confirm" = "Va rugam sa revizuiti setarile si sa confirmati"
 
         # Whitelist
-        "whitelist_intro" = "Acest script va adauga ATTACK Simulator in lista alba Office 365. Acest script combina urmatoarele scripturi: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1, _defender-add.ps1 si _defender-endpoint-add.ps1. Vor aparea doua cereri de autentificare (Exchange Online si Microsoft Graph)."
+        "whitelist_intro" = "Acest script va adauga ATTACK Simulator in lista alba Office 365. Combina regula de transport, expeditorii siguri, URL-urile Advanced Delivery, expeditorii permisi si Microsoft 365 Defender. Politicile Safe Links nu sunt modificate. Va aparea o singura cerere de autentificare Exchange Online."
         "done_wait" = "Gata. Va rugam asteptati 10 minute pentru propagarea setarilor."
         "error_occurred" = "A aparut o eroare. Va rugam incercati din nou."
 
         # Individual scripts
-        "safe_urls_add_intro" = "Acest script va adauga domeniile ATTACK Simulator in lista de URL-uri sigure. O cerere de autentificare va aparea in curand."
-        "safe_urls_remove_intro" = "Acest script va elimina domeniile ATTACK Simulator din lista de URL-uri sigure. O cerere de autentificare va aparea in curand."
-        "safe_urls_check_intro" = "Acest script va verifica domeniile ATTACK Simulator in lista de URL-uri sigure. O cerere de autentificare va aparea in curand."
+        "safe_urls_add_intro" = "Acest script va adauga URL-urile ATTACK Simulator in lista Advanced Delivery. Nu modifica Safe Links. O cerere de autentificare va aparea in curand."
+        "safe_urls_remove_intro" = "Acest script va elimina doar URL-urile detinute de ATTACK Simulator din lista Advanced Delivery. Nu modifica Safe Links. O cerere de autentificare va aparea in curand."
+        "safe_urls_check_intro" = "Acest script va verifica URL-urile ATTACK Simulator din lista Advanced Delivery. O cerere de autentificare va aparea in curand."
         "allowed_senders_add_intro" = "Acest script va adauga domeniile ATTACK Simulator in politica implicita de filtrare spam. O cerere de autentificare va aparea in curand."
         "allowed_senders_remove_intro" = "Acest script va elimina domeniile ATTACK Simulator din politica implicita de filtrare spam. O cerere de autentificare va aparea in curand."
         "allowed_senders_check_intro" = "Acest script va verifica domeniile ATTACK Simulator in politica implicita de filtrare spam. O cerere de autentificare va aparea in curand."
@@ -611,14 +604,14 @@ $script:Translations = @{
         "review_confirm" = "Parakalw elegxte tis rythmiseis kai epibebaioste"
 
         # Whitelist
-        "whitelist_intro" = "Afto to script tha prosthesei to ATTACK Simulator sti leuki lista tou Office 365. Afto to script syndyazi ta akoloutha scripts: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1, _defender-add.ps1 kai _defender-endpoint-add.ps1. Dyo aitiseis syndesis tha emfanistoun (Exchange Online kai Microsoft Graph)."
+        "whitelist_intro" = "Afto to script tha prosthesei to ATTACK Simulator sti leuki lista tou Office 365. Syndyazei kanona metaforas, asfaleis apostoleis, URL Advanced Delivery, epitrepomenous apostoleis kai Microsoft 365 Defender. Oi politikes Safe Links den tropopoiountai. Tha emfanistei mia aitisi syndesis Exchange Online."
         "done_wait" = "Oloklirothike. Parakalw permenete 10 lepta gia na diadothoun oi rythmiseis."
         "error_occurred" = "Parousiasti sfalma. Parakalw prospathiste xana."
 
         # Individual scripts
-        "safe_urls_add_intro" = "Afto to script tha prosthesei ta domains tou ATTACK Simulator sti lista asfalon URL. Mia aitisi syndesis tha emfanistei syntoma."
-        "safe_urls_remove_intro" = "Afto to script tha afairesei ta domains tou ATTACK Simulator apo ti lista asfalon URL. Mia aitisi syndesis tha emfanistei syntoma."
-        "safe_urls_check_intro" = "Afto to script tha elegxei ta domains tou ATTACK Simulator sti lista asfalon URL. Mia aitisi syndesis tha emfanistei syntoma."
+        "safe_urls_add_intro" = "Afto to script tha prosthesei ta URL tou ATTACK Simulator sti lista Advanced Delivery. Den tropopoiei to Safe Links. Mia aitisi syndesis tha emfanistei syntoma."
+        "safe_urls_remove_intro" = "Afto to script tha afairesei mono ta URL tou ATTACK Simulator apo ti lista Advanced Delivery. Den tropopoiei to Safe Links. Mia aitisi syndesis tha emfanistei syntoma."
+        "safe_urls_check_intro" = "Afto to script tha elegxei ta URL tou ATTACK Simulator sti lista Advanced Delivery. Mia aitisi syndesis tha emfanistei syntoma."
         "allowed_senders_add_intro" = "Afto to script tha prosthesei ta domains tou ATTACK Simulator stin proepilegmeni politiki filtrou spam. Mia aitisi syndesis tha emfanistei syntoma."
         "allowed_senders_remove_intro" = "Afto to script tha afairesei ta domains tou ATTACK Simulator apo tin proepilegmeni politiki filtrou spam. Mia aitisi syndesis tha emfanistei syntoma."
         "allowed_senders_check_intro" = "Afto to script tha elegxei ta domains tou ATTACK Simulator stin proepilegmeni politiki filtrou spam. Mia aitisi syndesis tha emfanistei syntoma."
@@ -768,14 +761,14 @@ $script:Translations = @{
         "review_confirm" = "Veuillez verifier les parametres et confirmer"
 
         # Whitelist
-        "whitelist_intro" = "Ce script ajoutera ATTACK Simulator a la liste blanche d'Office 365. Ce script combine les scripts suivants: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1, _defender-add.ps1 et _defender-endpoint-add.ps1. Deux invites de connexion apparaitront (Exchange Online et Microsoft Graph)."
+        "whitelist_intro" = "Ce script ajoutera ATTACK Simulator a la liste blanche d'Office 365. Il combine la regle de transport, les expediteurs surs, les URLs Advanced Delivery, les expediteurs autorises et Microsoft 365 Defender. Les politiques Safe Links ne sont pas modifiees. Une invite de connexion Exchange Online apparaitra."
         "done_wait" = "Termine. Veuillez patienter 10 minutes pour que les parametres soient propages."
         "error_occurred" = "Une erreur s'est produite. Veuillez reessayer."
 
         # Individual scripts
-        "safe_urls_add_intro" = "Ce script ajoutera les domaines ATTACK Simulator a la liste des URLs securisees. Une invite de connexion apparaitra sous peu."
-        "safe_urls_remove_intro" = "Ce script supprimera les domaines ATTACK Simulator de la liste des URLs securisees. Une invite de connexion apparaitra sous peu."
-        "safe_urls_check_intro" = "Ce script verifiera les domaines ATTACK Simulator dans la liste des URLs securisees. Une invite de connexion apparaitra sous peu."
+        "safe_urls_add_intro" = "Ce script ajoutera les URLs ATTACK Simulator a la liste Advanced Delivery. Il ne modifie pas Safe Links. Une invite de connexion apparaitra sous peu."
+        "safe_urls_remove_intro" = "Ce script supprimera uniquement les URLs ATTACK Simulator de la liste Advanced Delivery. Il ne modifie pas Safe Links. Une invite de connexion apparaitra sous peu."
+        "safe_urls_check_intro" = "Ce script verifiera les URLs ATTACK Simulator dans la liste Advanced Delivery. Une invite de connexion apparaitra sous peu."
         "allowed_senders_add_intro" = "Ce script ajoutera les domaines ATTACK Simulator a la politique de filtre antispam par defaut. Une invite de connexion apparaitra sous peu."
         "allowed_senders_remove_intro" = "Ce script supprimera les domaines ATTACK Simulator de la politique de filtre antispam par defaut. Une invite de connexion apparaitra sous peu."
         "allowed_senders_check_intro" = "Ce script verifiera les domaines ATTACK Simulator dans la politique de filtre antispam par defaut. Une invite de connexion apparaitra sous peu."
@@ -925,14 +918,14 @@ $script:Translations = @{
         "review_confirm" = "Bitte ueberpruefen Sie die Einstellungen und bestaetigen Sie"
 
         # Whitelist
-        "whitelist_intro" = "Dieses Skript wird ATTACK Simulator zur Office 365 Whitelist hinzufuegen. Dieses Skript kombiniert folgende Skripte: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1, _defender-add.ps1 und _defender-endpoint-add.ps1. Zwei Anmeldeaufforderungen erscheinen (Exchange Online und Microsoft Graph)."
+        "whitelist_intro" = "Dieses Skript wird ATTACK Simulator zur Office 365 Whitelist hinzufuegen. Es kombiniert Transportregel, sichere Absender, Advanced-Delivery-URLs, erlaubte Absender und Microsoft 365 Defender. Safe-Links-Richtlinien werden nicht geaendert. Eine Exchange-Online-Anmeldeaufforderung erscheint."
         "done_wait" = "Fertig. Bitte warten Sie 10 Minuten, bis die Einstellungen uebernommen wurden."
         "error_occurred" = "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
 
         # Individual scripts
-        "safe_urls_add_intro" = "Dieses Skript wird die ATTACK Simulator Domains zur Liste sicherer URLs hinzufuegen. Eine Anmeldeaufforderung erscheint in Kuerze."
-        "safe_urls_remove_intro" = "Dieses Skript wird die ATTACK Simulator Domains aus der Liste sicherer URLs entfernen. Eine Anmeldeaufforderung erscheint in Kuerze."
-        "safe_urls_check_intro" = "Dieses Skript wird die ATTACK Simulator Domains in der Liste sicherer URLs ueberpruefen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "safe_urls_add_intro" = "Dieses Skript wird ATTACK Simulator URLs zur Advanced-Delivery-Liste hinzufuegen. Safe Links wird nicht geaendert. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "safe_urls_remove_intro" = "Dieses Skript wird nur ATTACK Simulator URLs aus der Advanced-Delivery-Liste entfernen. Safe Links wird nicht geaendert. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "safe_urls_check_intro" = "Dieses Skript wird ATTACK Simulator URLs in der Advanced-Delivery-Liste ueberpruefen. Eine Anmeldeaufforderung erscheint in Kuerze."
         "allowed_senders_add_intro" = "Dieses Skript wird die ATTACK Simulator Domains zur Standard-Antispam-Filterrichtlinie hinzufuegen. Eine Anmeldeaufforderung erscheint in Kuerze."
         "allowed_senders_remove_intro" = "Dieses Skript wird die ATTACK Simulator Domains aus der Standard-Antispam-Filterrichtlinie entfernen. Eine Anmeldeaufforderung erscheint in Kuerze."
         "allowed_senders_check_intro" = "Dieses Skript wird die ATTACK Simulator Domains in der Standard-Antispam-Filterrichtlinie ueberpruefen. Eine Anmeldeaufforderung erscheint in Kuerze."

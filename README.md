@@ -2,164 +2,205 @@ https://github.com/user-attachments/assets/62bb1e3e-7ac9-4ce4-82fa-f320b6b80574
 
 # ATTACK Simulator Office Scripts
 
-Welcome to the ATTACK Simulator Office Scripts repository!
+PowerShell scripts for configuring Microsoft 365 to recognize ATTACK Simulator as an authorized third-party phishing simulation platform.
 
-This project offers a collection of PowerShell scripts tailored for managing and configuring spam filter policies, safe senders, and transport rules within Microsoft 365 environments. These tools are invaluable for simulating phishing scenarios and enhancing your organization’s email security. The latest ATTACK Simulator domains are automatically downloaded as needed, ensuring you always have the most up-to-date information.
+The scripts download the current ATTACK Simulator sending IPs, email domains, and landing page domains, show the planned changes, and configure the selected Microsoft 365 controls through Exchange Online PowerShell.
 
-## Table of Contents
+## Contents
 
-- [Introduction](#introduction)
-- [Prerequisites](#prerequisites)
-- [Scripts Overview](#scripts-overview)
+- [Requirements](#requirements)
+- [What the scripts configure](#what-the-scripts-configure)
+- [Safe URLs and Safe Links](#safe-urls-and-safe-links)
+- [URL patterns](#url-patterns)
+- [Available commands](#available-commands)
 - [Usage](#usage)
-- [Contributing](#contributing)
-- [License](#license)
-- [Contact](#contact)
+- [Custom domains](#custom-domains)
+- [Removing the configuration](#removing-the-configuration)
+- [Limitations and troubleshooting](#limitations-and-troubleshooting)
+- [Development](#development)
 
-## Introduction
+## Requirements
 
-The ATTACK Simulator Office Scripts repository provides a suite of PowerShell scripts to manage spam filter policies, configure safe senders, and set up transport rules. These tools help security professionals simulate phishing attacks and configure their email environment for improved security.
+- PowerShell on Windows or macOS.
+- A Microsoft 365 administrator account with permission to manage Exchange Online mail flow, anti-spam, Advanced Delivery, and mailbox safe-sender settings.
+- The `ExchangeOnlineManagement` PowerShell module. The scripts offer to install it for the current user when it is missing.
+- Network access to Microsoft 365 and `app.attacksimulator.com`.
 
-## Prerequisites
+The main workflow requires one Exchange Online sign-in. It does not use Microsoft Graph, Defender for Endpoint, or the deprecated `New-MgSecurityTiIndicator` cmdlet.
 
-Before using these scripts, ensure you have:
+### Windows script execution
 
-- A Microsoft 365 account with appropriate permissions.
-- The latest PowerShell installed on Windows or Mac
-- Minimal knowledge of terminal commands (like changing directories and running a script).
-
-### Windows Users: Enable Script Execution
-
-**Important:** On Windows, you must run this command in PowerShell before executing any scripts:
+If Windows blocks local PowerShell scripts, enable them only for the current PowerShell process:
 
 ```powershell
 Set-ExecutionPolicy Bypass -Scope Process
 ```
 
-**What this command does:** This temporarily allows PowerShell scripts to run in your current PowerShell session. By default, Windows blocks all PowerShell scripts for security reasons.
+Closing that PowerShell window restores the previous execution-policy behavior.
 
-**Why it's safe:**
+## What the scripts configure
 
-- The `-Scope Process` parameter means this change only applies to your current PowerShell window
-- Once you close PowerShell, the setting returns to the default secure state
-- It doesn't permanently change your system's security settings
-- It only affects the current session, not your entire computer
+The full `whitelist.ps1` workflow configures:
 
-This is a standard requirement for running PowerShell scripts on Windows and is completely safe when used with trusted scripts like these.
+1. **Allowed senders** — adds ATTACK Simulator domains to the default inbound anti-spam policy.
+2. **Transport rule** — creates the ATTACK Simulator mail-flow rule.
+3. **Mailbox safe senders** — adds the domains to mailbox safe-sender lists.
+4. **Safe URLs** — allows simulation URLs in the Tenant Allow/Block List using the `AdvancedDelivery` subtype.
+5. **Connection Filter** — adds the current ATTACK Simulator sending IPs to the default IP allow list.
+6. **Advanced Delivery** — creates or updates the third-party phishing simulation rule with the current sending IPs and the real Mailman DKIM domains.
 
-## Scripts Overview
+Before applying changes, the script displays the IPs, domains, URLs, and policies it plans to update.
 
-This repository includes the following scripts:
+## Safe URLs and Safe Links
 
----
+The names are similar, but they are separate Microsoft 365 mechanisms. These scripts configure Safe URLs for Advanced Delivery and deliberately do not modify Safe Links policies.
 
-### What Are Allowed Senders, Safe Senders, Transport Rules, and Defender Settings?
+| Mechanism | Microsoft 365 location | Purpose |
+| --- | --- | --- |
+| **Safe URLs** | Tenant Allow/Block List, URL allow entries with subtype `AdvancedDelivery` | Tells Microsoft Defender that the URLs belong to an authorized non-Microsoft phishing simulation. |
+| **Safe Links** | Safe Links policies and their `DoNotRewriteUrls` lists | Microsoft time-of-click protection. Supported Outlook clients can call Safe Links through an API even when the visible URL is not wrapped. |
 
-- **Allowed Senders**: These are email addresses or domains that you trust. Adding them to the allowed senders list helps make sure emails from these sources are not sent to your spam or junk folder.
+For email phishing simulations, Advanced Delivery is the authoritative configuration:
 
-- **Safe Senders**: These are trusted senders added to each user's mailbox. Marking a sender as safe helps ensure their emails (including images and links) always appear correctly in Outlook, and are not blocked or sent to junk.
+- Microsoft matches the actual source IP together with either the `5321.MailFrom` domain or the DKIM signing domain.
+- Mailman signs using the sender domain itself. The legacy SendGrid convention `ats.<domain>` must not be used.
+- Advanced Delivery prevents Safe Links from blocking or detonating URLs in recognized simulation messages, although URLs can remain wrapped.
+- Microsoft warns that adding email phishing simulation URLs to `DoNotRewriteUrls` can produce unwanted URL-click alerts. The scripts therefore leave all Safe Links policies unchanged.
+- Outlook for Mac 16.74 or later and Outlook for Windows 16.0.15317.10000 or later can still show **Verifying link** while performing an API-only Safe Links check. This does not by itself mean Advanced Delivery failed.
 
-- **Transport Rules**: These are special rules set by your organization to control how emails are handled. For example, a transport rule can make sure important emails from ATTACK Simulator are always delivered, even if they look suspicious.
+The `_safe-urls-add.ps1`, `_safe-urls-check.ps1`, and `_safe-urls-remove.ps1` commands manage only Tenant Allow/Block List entries with subtype `AdvancedDelivery`. They never call `Set-SafeLinksPolicy`.
 
-- **Defender Settings**: These are security settings in Microsoft 365 Defender that help prevent good emails from being blocked by mistake. Adding ATTACK Simulator to these lists helps make sure your phishing tests work as expected.
+Microsoft references:
 
----
+- [Safe Links overview](https://learn.microsoft.com/en-us/microsoft-365/security/office-365-security/safe-links-about?view=o365-worldwide)
+- [Advanced Delivery for non-Microsoft phishing simulations](https://learn.microsoft.com/en-us/defender-office-365/advanced-delivery-policy-configure)
 
-### Script Details
+## URL patterns
 
-- **`_allowed-senders-add.ps1`**: Lets Microsoft 365 know that emails from ATTACK Simulator are safe, so they don't go to spam.
-- **`_allowed-senders-check.ps1`**: Checks if ATTACK Simulator is already marked as safe.
-- **`_allowed-senders-remove.ps1`**: Removes ATTACK Simulator from the safe list, so their emails might go to spam again.
+The scripts intentionally distinguish landing page domains from branded tracking hosts.
 
-- **`_safe-senders-add.ps1`**: Makes sure emails from ATTACK Simulator always show up in your inbox, with images and links working in Outlook.
-- **`_safe-senders-check.ps1`**: Lets you check if ATTACK Simulator is set as safe for a specific mailbox.
-- **`_safe-senders-remove.ps1`**: Stops treating ATTACK Simulator as safe, so their emails might be blocked or have images hidden.
+For a landing page domain such as `training.example`, the scripts manage:
 
-- **`_safe-urls-add.ps1`**: Adds landing and Mailman branded tracking URLs to Microsoft Defender's URL allow list and to editable custom Safe Links policies. Existing policy settings and customer exclusions are preserved.
-- **`_safe-urls-check.ps1`**: Checks both Defender URL allow-list entries and custom Safe Links exclusions.
-- **`_safe-urls-remove.ps1`**: Removes only ATTACK Simulator-owned entries from the Defender URL allow list and editable custom Safe Links policies.
+```text
+training.example/*
+*.training.example/*
+```
 
-- **`_transport-rule-add.ps1`**: Sets up a rule so that emails from ATTACK Simulator are always delivered, even if they look suspicious.
-- **`_transport-rule-check.ps1`**: Checks if this special delivery rule is in place.
-- **`_transport-rule-remove.ps1`**: Removes the rule, so emails from ATTACK Simulator are treated like any other email.
+For a Mailman branded tracking host such as `links.sender.example`, the scripts manage only:
 
-- **`_defender-add.ps1`**: Tells Microsoft 365 Defender not to block or filter emails from ATTACK Simulator, so your phishing tests work.
-- **`_defender-check.ps1`**: Checks if Defender is set up to allow ATTACK Simulator emails.
-- **`_defender-remove.ps1`**: Removes ATTACK Simulator from Defender's allow list, so their emails might be blocked again.
+```text
+links.sender.example/*
+```
 
-- **`whitelist.ps1`**: Runs all the above steps at once, making sure ATTACK Simulator emails are delivered and work as intended for your tests.
+`*.links.sender.example/*` is not used and is never created by the current scripts. Older versions created that wildcard accidentally. Running the updated add or remove command cleans up those known legacy wildcard entries while preserving valid landing page wildcards.
+
+## Available commands
+
+Every component has matching add, check, and remove commands.
+
+| Component | Add | Check | Remove |
+| --- | --- | --- | --- |
+| Allowed senders | `_allowed-senders-add.ps1` | `_allowed-senders-check.ps1` | `_allowed-senders-remove.ps1` |
+| Mailbox safe senders | `_safe-senders-add.ps1` | `_safe-senders-check.ps1` | `_safe-senders-remove.ps1` |
+| Advanced Delivery URLs | `_safe-urls-add.ps1` | `_safe-urls-check.ps1` | `_safe-urls-remove.ps1` |
+| Transport rule | `_transport-rule-add.ps1` | `_transport-rule-check.ps1` | `_transport-rule-remove.ps1` |
+| Microsoft 365 Defender | `_defender-add.ps1` | `_defender-check.ps1` | `_defender-remove.ps1` |
+
+`whitelist.ps1` applies all add operations in one guided workflow.
 
 ## Usage
 
-1. **Clone the Repository:**
+Clone the repository and enter its directory:
 
-   ```bash
-   git clone https://github.com/ATTACKSimulator/office-scripts.git
-   cd office-scripts
-   ```
-
-   You can also download the repository, by clicking the green Code button and then **Download as zip**.
-
-2. **Run the Scripts:**
-
-   In PowerShell, navigate to the folder where you downloaded the repo, and execute the desired script.
-
-   For example, to apply all whitelisting settings type:
-
-   ```powershell
-   ./whitelist.ps1
-   ```
-
-   You can also run individual scripts if needed. If you want to remove all the ATTACK Simulator domains from the allowed senders list just type:
-
-   ```powershell
-   ./_allowed-senders-remove.ps1
-   ```
-
-### Load Images Automatically in Outlook
-
-If you want to make sure that images and links in ATTACK Simulator emails always load in Outlook (and are not blocked or hidden), run:
-
-```powershell
-./_safe-senders-add.ps1
+```bash
+git clone https://github.com/ATTACKSimulator/office-scripts.git
+cd office-scripts
 ```
 
-This will add ATTACK Simulator to the safe senders list for all mailboxes, so images and content display without warnings.
+Run the complete configuration:
 
-### Remove All ATTACK Simulator Settings
+```powershell
+./whitelist.ps1
+```
 
-To undo all changes and remove ATTACK Simulator from all allow lists, safe senders, transport rules, and Defender settings, run each of the following scripts:
+Or run one component independently, for example:
+
+```powershell
+./_safe-urls-add.ps1
+./_safe-urls-check.ps1
+```
+
+The check commands are read-only. Add and remove commands show a confirmation prompt before connecting to Exchange Online.
+
+## Custom domains
+
+The scripts automatically download the current ATTACK Simulator defaults. They then ask whether you want to supply custom email or landing page domains:
+
+```text
+[?] Would you like to add custom email domains? (y/N)
+[?] Would you like to add custom landing page domains? (y/N)
+```
+
+Pressing Enter selects **No** and uses the downloaded defaults. Only an explicit `y` or `Y` starts custom-domain input.
+
+The prompts and related terminology are available in English, Spanish, Romanian, Greek, French, and German.
+
+## Removing the configuration
+
+To remove the ATTACK Simulator configuration, run:
 
 ```powershell
 ./_allowed-senders-remove.ps1
 ./_safe-senders-remove.ps1
+./_safe-urls-remove.ps1
 ./_transport-rule-remove.ps1
 ./_defender-remove.ps1
-./_safe-urls-remove.ps1
 ```
 
-This will restore your Microsoft 365 environment to its previous state, as if ATTACK Simulator was never added.
+The Safe URLs command removes current ATTACK Simulator-owned Advanced Delivery URL patterns and legacy `*.links.<domain>/*` entries. It never changes customer Safe Links policies or exclusions.
 
-3. **Monitor and Review:**
+The Defender remove command removes the configured ATTACK Simulator IPs from the default Connection Filter policy and removes the existing third-party phishing simulation Advanced Delivery rule. Review the displayed plan before confirming removal.
 
-   - Check the output of each script to verify the changes.
-   - Review the settings and configurations to ensure they align with your security requirements.
+## Limitations and troubleshooting
 
-## Contributing
+### Outlook displays Verifying link
 
-We welcome contributions to enhance these scripts. To contribute:
+Supported Outlook clients can perform a Safe Links API call at time of click without rewriting the visible URL. Confirm that the message matches Advanced Delivery by comparing the source IP and the `smtp.mailfrom` or DKIM `header.d` value from the received message with the tenant's Advanced Delivery configuration.
 
-1. Fork the repository.
-2. Create a new branch for your changes.
-3. Commit your changes and push them to your fork.
-4. Submit a pull request with a description of your changes.
+Do not add the simulation URL to `DoNotRewriteUrls` as a workaround. Microsoft documents that doing so can produce unwanted URL-click alerts for phishing simulations.
+
+### Exchange Online cmdlets are missing
+
+Update the Exchange Online module and reconnect:
+
+```powershell
+Update-Module ExchangeOnlineManagement
+Import-Module ExchangeOnlineManagement
+Connect-ExchangeOnline
+```
+
+The supported workflow does not require `Microsoft.Graph.Security` or any `*-MgSecurityTiIndicator` command.
+
+### Changes are not immediately visible
+
+Microsoft 365 configuration changes can take several minutes to propagate. Use the matching check command after propagation instead of repeatedly applying the add command.
+
+## Development
+
+The repository includes local tests that mock Microsoft 365 cmdlets and do not connect to a tenant:
+
+```powershell
+pwsh -NoProfile -File tests/data.tests.ps1
+pwsh -NoProfile -File tests/defender.tests.ps1
+pwsh -NoProfile -File tests/safe-urls.tests.ps1
+```
+
+Contributions should preserve existing customer configuration, avoid broad policy replacement, and include regression coverage for every changed operation.
 
 ## License
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for more details.
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
 
 ## Contact
 
-For questions or support related to the ATTACK Simulator Office Scripts, please reach out via the [Issues](https://github.com/ATTACKSimulator/office-scripts/issues) page or contact us at [support@attacksimulator.com](mailto:support@attacksimulator.com).
-
----
+For support, open an issue in the [ATTACK Simulator office-scripts repository](https://github.com/ATTACKSimulator/office-scripts/issues) or email [support@attacksimulator.com](mailto:support@attacksimulator.com).

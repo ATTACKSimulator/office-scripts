@@ -9,9 +9,7 @@ $scriptPath = Split-Path -Parent $MyInvocation.MyCommand.Path
 . "$scriptPath/utils/transport-rule.ps1"
 . "$scriptPath/utils/safe-senders.ps1"
 . "$scriptPath/utils/safe-urls.ps1"
-. "$scriptPath/utils/safe-links.ps1"
 . "$scriptPath/utils/defender.ps1"
-. "$scriptPath/utils/defender-endpoint.ps1"
 
 Select-Language
 
@@ -24,20 +22,16 @@ $landingDomains = landingDomains
 review -emailDomains $emailDomains -landingDomains $landingDomains -ips $ips
 
 connect
-connectDefenderEndpoint
 
 $allDomains = $emailDomains + $landingDomains | Select-Object -Unique
 $trackingDomains = $emailDomains | ForEach-Object { "links.$_" }
-$safeUrlDomains = $landingDomains + $trackingDomains | Select-Object -Unique
 
 try {
     addAllowedSenders -domains $allDomains
     addTransportRule
     addSafeSenders -domains $allDomains
-    addSafeUrls -urls $safeUrlDomains
-    addSafeLinksExclusions -emailDomains $emailDomains -landingDomains $landingDomains
+    addSafeUrls -urls $landingDomains -exactUrls $trackingDomains
     addDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains
-    addDefenderEndpointIndicators -domains $allDomains -ips $ips
 
     Write-Host (t "done_wait") -ForegroundColor green
 } catch {

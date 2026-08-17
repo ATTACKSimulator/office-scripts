@@ -3,7 +3,6 @@
 . "./utils/data.ps1"
 . "./utils/connect.ps1"
 . "./utils/safe-urls.ps1"
-. "./utils/safe-links.ps1"
 
 Select-Language
 
@@ -13,7 +12,6 @@ connect
 $landingDomains = landingDomains
 $emailDomains = emailDomains
 $trackingDomains = $emailDomains | ForEach-Object { "links.$_" }
-addSafeUrls -urls ($landingDomains + $trackingDomains | Select-Object -Unique)
-addSafeLinksExclusions -emailDomains $emailDomains -landingDomains $landingDomains
+addSafeUrls -urls $landingDomains -exactUrls $trackingDomains
 
 Write-Host (t "done_wait") -ForegroundColor green
