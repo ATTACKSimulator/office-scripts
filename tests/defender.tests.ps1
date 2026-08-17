@@ -1,0 +1,115 @@
+$ErrorActionPreference = "Stop"
+
+function assertTrue {
+    param([bool]$condition, [string]$message)
+    if (-not $condition) {
+        throw $message
+    }
+}
+
+function t {
+    param([string]$key, $params)
+    return $key
+}
+
+$script:ConnectionPolicy = [pscustomobject]@{
+    Identity = "Default"
+    IPAllowList = @("192.0.2.1")
+}
+$script:Simulation = $null
+$script:ConnectionSetCalls = @()
+$script:SimulationNewCalls = @()
+$script:SimulationSetCalls = @()
+$script:SimulationRemoveCalls = @()
+
+function Get-HostedConnectionFilterPolicy {
+    param($Identity)
+    return $script:ConnectionPolicy
+}
+
+function Set-HostedConnectionFilterPolicy {
+    param($Identity, $IPAllowList)
+    $script:ConnectionSetCalls += [pscustomobject]@{
+        Identity = $Identity
+        IPAllowList = @($IPAllowList)
+    }
+}
+
+function Get-ExoPhishSimOverrideRule {
+    return $script:Simulation
+}
+
+function New-ExoPhishSimOverrideRule {
+    param($Policy, $SenderIpRanges, $Domains)
+    $script:SimulationNewCalls += [pscustomobject]@{
+        Policy = $Policy
+        SenderIpRanges = @($SenderIpRanges)
+        Domains = @($Domains)
+    }
+}
+
+function Set-ExoPhishSimOverrideRule {
+    param(
+        $Identity,
+        $AddSenderIpRanges,
+        $RemoveSenderIpRanges,
+        $AddDomains,
+        $RemoveDomains
+    )
+    $script:SimulationSetCalls += [pscustomobject]@{
+        Identity = $Identity
+        AddSenderIpRanges = @($AddSenderIpRanges)
+        RemoveSenderIpRanges = @($RemoveSenderIpRanges)
+        AddDomains = @($AddDomains)
+        RemoveDomains = @($RemoveDomains)
+    }
+}
+
+function Remove-ExoPhishSimOverrideRule {
+    param($Identity, [switch]$Confirm, $ErrorAction)
+    $script:SimulationRemoveCalls += [pscustomobject]@{
+        Identity = $Identity
+        Confirm = $Confirm.IsPresent
+        ErrorAction = $ErrorAction
+    }
+}
+
+. "$PSScriptRoot/../utils/defender.ps1"
+
+addDefender `
+    -ips @("192.0.2.1", "192.0.2.2") `
+    -emailDomains @("example.com") `
+    -landingDomains @("landing.example")
+
+assertTrue ($script:ConnectionSetCalls.Count -eq 1) "add must update the default connection policy"
+assertTrue ($script:ConnectionSetCalls[0].IPAllowList.Count -eq 2) "add must preserve existing IPs and de-duplicate additions"
+assertTrue ($script:SimulationNewCalls.Count -eq 1) "add must create Advanced Delivery when missing"
+assertTrue ($script:SimulationNewCalls[0].Policy -eq "PhishSimOverridePolicy") "add must use the phishing simulation policy"
+assertTrue ($script:SimulationNewCalls[0].Domains[0] -eq "ats.example.com") "add must preserve the working Advanced Delivery sender-domain convention"
+
+$script:Simulation = [pscustomobject]@{
+    Identity = "simulation-1"
+    SenderIpRanges = @("192.0.2.1", "198.51.100.9")
+    Domains = @("ats.old.example")
+}
+$script:SimulationSetCalls = @()
+addAdvancedDeliverySettings -emailDomains @("example.com") -ips @("192.0.2.1", "192.0.2.2")
+
+assertTrue ($script:SimulationSetCalls.Count -eq 1) "add must update existing Advanced Delivery settings"
+$update = $script:SimulationSetCalls[0]
+assertTrue ($update.AddSenderIpRanges -contains "192.0.2.2") "update must add the missing IP"
+assertTrue ($update.RemoveSenderIpRanges -contains "198.51.100.9") "update must remove the stale IP"
+assertTrue ($update.AddDomains -contains "ats.example.com") "update must add the missing sender domain"
+assertTrue ($update.RemoveDomains -contains "ats.old.example") "update must remove the stale sender domain"
+
+removeDefender `
+    -ips @("192.0.2.1") `
+    -emailDomains @("example.com") `
+    -landingDomains @("landing.example")
+
+assertTrue ($script:SimulationRemoveCalls.Count -eq 1) "remove must delete the existing Advanced Delivery rule"
+assertTrue ($script:SimulationRemoveCalls[0].Identity -eq "simulation-1") "remove must target the existing Advanced Delivery rule"
+assertTrue (-not $script:SimulationRemoveCalls[0].Confirm) "remove must be non-interactive after the script-level confirmation"
+assertTrue ($script:SimulationRemoveCalls[0].ErrorAction -eq "Stop") "remove errors must propagate instead of being reported as success"
+
+Write-Host "defender tests passed"

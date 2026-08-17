@@ -75,6 +75,10 @@ This repository includes the following scripts:
 - **`_safe-senders-check.ps1`**: Lets you check if ATTACK Simulator is set as safe for a specific mailbox.
 - **`_safe-senders-remove.ps1`**: Stops treating ATTACK Simulator as safe, so their emails might be blocked or have images hidden.
 
+- **`_safe-urls-add.ps1`**: Adds landing and Mailman branded tracking URLs to Microsoft Defender's URL allow list and to editable custom Safe Links policies. Existing policy settings and customer exclusions are preserved.
+- **`_safe-urls-check.ps1`**: Checks both Defender URL allow-list entries and custom Safe Links exclusions.
+- **`_safe-urls-remove.ps1`**: Removes only ATTACK Simulator-owned entries from the Defender URL allow list and editable custom Safe Links policies.
+
 - **`_transport-rule-add.ps1`**: Sets up a rule so that emails from ATTACK Simulator are always delivered, even if they look suspicious.
 - **`_transport-rule-check.ps1`**: Checks if this special delivery rule is in place.
 - **`_transport-rule-remove.ps1`**: Removes the rule, so emails from ATTACK Simulator are treated like any other email.
@@ -131,6 +135,7 @@ To undo all changes and remove ATTACK Simulator from all allow lists, safe sende
 ./_safe-senders-remove.ps1
 ./_transport-rule-remove.ps1
 ./_defender-remove.ps1
+./_safe-urls-remove.ps1
 ```
 
 This will restore your Microsoft 365 environment to its previous state, as if ATTACK Simulator was never added.

@@ -105,17 +105,19 @@ function addAdvancedDeliverySettings {
 }
 
 function removeAdvancedDeliverySettings {
+    param (
+        [Parameter(Mandatory=$true)]
+        [string[]]$emailDomains,
+        [Parameter(Mandatory=$true)]
+        [string[]]$ips
+    )
+
     # Check if the simulation already exists
     $existingSimulation = Get-ExoPhishSimOverrideRule
 
     if ($existingSimulation) {
-        try {
-            Remove-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity -Confirm:$false -ErrorAction Stop
-            Write-Host (t "removed_phishing_simulation") -ForegroundColor green
-        }
-        catch {
-            Write-Host (t "failed_remove_phishing_simulation" $_.Exception.Message) -ForegroundColor Red
-        }
+        Remove-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity -Confirm:$false -ErrorAction Stop
+        Write-Host (t "removed_phishing_simulation") -ForegroundColor green
     } else {
         Write-Host (t "no_existing_simulation") -ForegroundColor red
     }
@@ -190,7 +192,7 @@ function removeDefender {
 
     Write-Host (t "removing_defender_settings")
     removeIpsFromConnectionFilterPolicy -ips $ips
-    removeAdvancedDeliverySettings
+    removeAdvancedDeliverySettings -emailDomains $emailDomains -ips $ips
 }
 
 function checkDefender {

@@ -9,6 +9,7 @@ $scriptPath = Split-Path -Parent $MyInvocation.MyCommand.Path
 . "$scriptPath/utils/transport-rule.ps1"
 . "$scriptPath/utils/safe-senders.ps1"
 . "$scriptPath/utils/safe-urls.ps1"
+. "$scriptPath/utils/safe-links.ps1"
 . "$scriptPath/utils/defender.ps1"
 . "$scriptPath/utils/defender-endpoint.ps1"
 
@@ -26,12 +27,15 @@ connect
 connectDefenderEndpoint
 
 $allDomains = $emailDomains + $landingDomains | Select-Object -Unique
+$trackingDomains = $emailDomains | ForEach-Object { "links.$_" }
+$safeUrlDomains = $landingDomains + $trackingDomains | Select-Object -Unique
 
 try {
     addAllowedSenders -domains $allDomains
     addTransportRule
     addSafeSenders -domains $allDomains
-    addSafeUrls -urls $landingDomains
+    addSafeUrls -urls $safeUrlDomains
+    addSafeLinksExclusions -emailDomains $emailDomains -landingDomains $landingDomains
     addDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains
     addDefenderEndpointIndicators -domains $allDomains -ips $ips
 

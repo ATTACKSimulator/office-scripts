@@ -34,6 +34,12 @@ $script:Translations = @{
         "adding_url" = "Adding {0} to the safe urls list."
         "removing_url" = "Removing {0} from the safe urls list."
         "urls_in_list" = "The following urls are in the safe urls list:"
+        "safe_links_no_custom_policy" = "No editable custom Safe Links policy was found. Built-in, Standard, and Strict preset policies must be managed in the Microsoft Defender portal."
+        "safe_links_preset_warning" = "Preset Safe Links policies cannot be edited here and may take precedence: {0}"
+        "safe_links_policy_current" = "Safe Links policy '{0}' already contains every ATTACK Simulator exclusion."
+        "safe_links_policy_updated" = "Updated Safe Links policy '{0}' with {1} ATTACK Simulator exclusions."
+        "safe_links_policy_removed" = "Removed {1} ATTACK Simulator exclusions from Safe Links policy '{0}'."
+        "safe_links_policy_missing" = "Safe Links policy '{0}' is missing: {1}"
 
         # Defender
         "updated_connection_filter" = "Updated the default Connection Filter Policy with the new allowed IPs."
@@ -127,20 +133,21 @@ $script:Translations = @{
         "transport_rule_label" = " - Transport Rule: Add a transport rule to allow emails from ATTACK Simulator"
         "safe_senders_label" = " - Safe Senders ({0}): {1}"
         "safe_urls_label" = " - Safe URLs ({0}): {1}"
+        "safe_links_policy_label" = " - Safe Links policies: preserve existing settings and add {0} ATTACK Simulator URL exclusions"
         "defender_ips_label" = " - Defender: Add the following IPs to the IP Allow List ({0}): {1}"
         "defender_email_domains_label" = " - Defender: Add the following email domains to the Allow List ({0}): {1}"
         "defender_landing_domains_label" = " - Defender: Add the following landing domains to the Allow List ({0}): {1}"
         "review_confirm" = "Please review the settings and confirm"
 
         # Whitelist
-        "whitelist_intro" = "This script will whitelist ATTACK Simulator in Office 365. This script combines the following scripts: _transport-rule-add.ps1, _safe-senders-add.ps1, _safe-urls-add.ps1, _allowed-senders-add.ps1, _defender-add.ps1 and _defender-endpoint-add.ps1. Two login prompts will appear (Exchange Online and Microsoft Graph)."
+        "whitelist_intro" = "This script will whitelist ATTACK Simulator in Office 365. It combines the transport rule, safe senders, safe URLs, Safe Links exclusions, allowed senders, Defender, and Defender for Endpoint operations. Two login prompts will appear (Exchange Online and Microsoft Graph)."
         "done_wait" = "Done. Please wait 10 minutes for settings to be propagated."
         "error_occurred" = "An error occurred. Please try again."
 
         # Individual scripts
-        "safe_urls_add_intro" = "This script will add ATTACK Simulator domains to the safe urls list. A login prompt will appear shortly."
-        "safe_urls_remove_intro" = "This script will remove ATTACK Simulator domains from the safe urls list. A login prompt will appear shortly."
-        "safe_urls_check_intro" = "This script will check ATTACK Simulator domains in the safe urls list. A login prompt will appear shortly."
+        "safe_urls_add_intro" = "This script will add ATTACK Simulator landing and branded tracking URLs to the Defender URL allow list and editable custom Safe Links policies. Existing Safe Links settings and customer exclusions are preserved. A login prompt will appear shortly."
+        "safe_urls_remove_intro" = "This script will remove only ATTACK Simulator-owned entries from the Defender URL allow list and editable custom Safe Links policies. A login prompt will appear shortly."
+        "safe_urls_check_intro" = "This script will check ATTACK Simulator entries in both the Defender URL allow list and editable custom Safe Links policies. A login prompt will appear shortly."
         "allowed_senders_add_intro" = "This script will add ATTACK Simulator domains to the default spam filter policy. A login prompt will appear shortly."
         "allowed_senders_remove_intro" = "This script will remove ATTACK Simulator domains from the default spam filter policy. A login prompt will appear shortly."
         "allowed_senders_check_intro" = "This script will check ATTACK Simulator domains in the default spam filter policy. A login prompt will appear shortly."
