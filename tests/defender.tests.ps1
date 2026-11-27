@@ -87,7 +87,13 @@ assertTrue ($script:ConnectionSetCalls.Count -eq 1) "add must update the default
 assertTrue ($script:ConnectionSetCalls[0].IPAllowList.Count -eq 2) "add must preserve existing IPs and de-duplicate additions"
 assertTrue ($script:SimulationNewCalls.Count -eq 1) "add must create Advanced Delivery when missing"
 assertTrue ($script:SimulationNewCalls[0].Policy -eq "PhishSimOverridePolicy") "add must use the phishing simulation policy"
-assertTrue ($script:SimulationNewCalls[0].Domains[0] -eq "ats.example.com") "add must preserve the working phishing-simulation domain convention"
+# Advanced Delivery matches the DKIM d= domain: Mailman signs with the sender
+# domain itself, and with ats.<domain> only under its opt-in ATS compatibility
+assertTrue ($script:SimulationNewCalls[0].Domains -contains "example.com") "add must list the sender domain, the d= of Mailman's DKIM signature"
+assertTrue ($script:SimulationNewCalls[0].Domains -contains "ats.example.com") "add must keep ats.<domain> for Mailman's ATS signature"
+assertTrue ($script:SimulationNewCalls[0].Domains.Count -eq 2) "add must list each domain once"
+$mixed = getSimulationSenderDomains -emailDomains @(" Example.COM ", "example.com")
+assertTrue (($mixed -join ",") -eq "example.com,ats.example.com") "simulation domains must be trimmed, lower case and unique"
 
 $script:Simulation = [pscustomobject]@{
     Identity = "simulation-1"
@@ -102,6 +108,7 @@ $update = $script:SimulationSetCalls[0]
 assertTrue ($update.AddSenderIpRanges -contains "192.0.2.2") "update must add the missing IP"
 assertTrue ($update.RemoveSenderIpRanges -contains "198.51.100.9") "update must remove the stale IP"
 assertTrue ($update.AddDomains -contains "ats.example.com") "update must add the expected simulation domain"
+assertTrue ($update.AddDomains -contains "example.com") "update must add the sender domain itself"
 assertTrue ($update.RemoveDomains -contains "ats.old.example") "update must remove the stale simulation domain"
 
 removeDefender `
@@ -117,6 +124,9 @@ assertTrue ($script:SimulationRemoveCalls[0].ErrorAction -eq "Stop") "remove err
 $whitelist = Get-Content -Raw "$PSScriptRoot/../whitelist.ps1"
 assertTrue ($whitelist.Contains('utils/defender.ps1')) "whitelist must load Microsoft 365 Defender support"
 assertTrue ($whitelist.Contains('addDefender')) "whitelist must apply the working Advanced Delivery configuration"
+assertTrue (-not $whitelist.Contains('addSafeUrls')) "whitelist must not add Simulation URLs: they are not needed for email simulations"
+assertTrue ($whitelist.Contains('removeSafeUrls')) "whitelist must remove the Simulation URLs earlier versions added"
+assertTrue ($whitelist.Contains('addTransportRule -ips $ips')) "whitelist must give the transport rule the downloaded sending IPs"
 assertTrue (-not $whitelist.Contains('utils/safe-links.ps1')) "whitelist must not mutate Safe Links DoNotRewriteUrls"
 assertTrue (-not $whitelist.Contains('addSafeLinksExclusions')) "whitelist must rely on Advanced Delivery instead of Safe Links exclusions"
 assertTrue (-not $whitelist.Contains('defender-endpoint.ps1')) "whitelist must not load the unsupported TiIndicator integration"

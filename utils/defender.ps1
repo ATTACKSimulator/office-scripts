@@ -66,6 +66,34 @@ function checkSimulationData {
     return $toAdd, $toRemove
 }
 
+# The Advanced Delivery domains: Microsoft matches a rule's domain against the
+# message's 5321.MailFrom domain or a DKIM d= domain, and needs one domain and
+# one IP to match (learn.microsoft.com, Advanced delivery, 2026-08-12).
+# - Mailman signs every message first with d=<sender domain>, the From domain
+#   itself (it refuses any other first key), so the sender domain always
+#   matches.
+# - ats.<domain> matches only Mailman's opt-in "ATS compatibility" signature
+#   (d=ats.<domain>), which exists while that option is on for our tenant; it
+#   is kept beside the sender domain for tenants set up that way, and for the
+#   SendGrid-era rules that already list it.
+# The MAIL FROM is bounce.<domain> (or a delegated return-path host) and is not
+# needed once DKIM matches.
+function getSimulationSenderDomains {
+    param (
+        [Parameter(Mandatory=$true)]
+        [string[]]$emailDomains
+    )
+
+    $domains = @()
+    foreach ($domain in $emailDomains) {
+        $clean = $domain.Trim().ToLowerInvariant()
+        if (-not $clean) { continue }
+        $domains += $clean
+        $domains += "ats.$clean"
+    }
+    return @($domains | Select-Object -Unique)
+}
+
 function addAdvancedDeliverySettings {
     param (
         [Parameter(Mandatory=$true)]
@@ -74,7 +102,7 @@ function addAdvancedDeliverySettings {
         [string[]]$ips
     )
 
-    $SimulationSenderDomains = $emailDomains | ForEach-Object { "ats.$_" }
+    $SimulationSenderDomains = getSimulationSenderDomains -emailDomains $emailDomains
 
     # Check if the simulation already exists
     $existingSimulation = Get-ExoPhishSimOverrideRule
@@ -134,7 +162,7 @@ function checkAdvancedDeliverySettings {
     $existingSimulation = Get-ExoPhishSimOverrideRule
 
     if ($existingSimulation) {
-        $SimulationSenderDomains = $emailDomains | ForEach-Object { "ats.$_" }
+        $SimulationSenderDomains = getSimulationSenderDomains -emailDomains $emailDomains
         Write-Host (t "checking_updates")
 
         $domainsToAdd, $domainsToRemove = checkSimulationData -existing $existingSimulation.Domains -expected $SimulationSenderDomains

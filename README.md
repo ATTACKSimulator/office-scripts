@@ -11,7 +11,7 @@ The scripts download the current ATTACK Simulator sending IPs, email domains, an
 - [Requirements](#requirements)
 - [What the scripts configure](#what-the-scripts-configure)
 - [Safe URLs and Safe Links](#safe-urls-and-safe-links)
-- [URL patterns](#url-patterns)
+- [Simulation URLs cleanup](#simulation-urls-cleanup)
 - [Available commands](#available-commands)
 - [Usage](#usage)
 - [Custom domains](#custom-domains)
@@ -43,11 +43,11 @@ Closing that PowerShell window restores the previous execution-policy behavior.
 The full `whitelist.ps1` workflow configures:
 
 1. **Allowed senders** — adds ATTACK Simulator domains to the default inbound anti-spam policy.
-2. **Transport rule** — creates the ATTACK Simulator mail-flow rule.
+2. **Transport rule** — creates the ATTACK Simulator mail-flow rule for the current sending IPs (SCL -1), or updates an existing rule whose IPs are out of date. It matches sending IPs only, never a message header.
 3. **Mailbox safe senders** — adds the domains to mailbox safe-sender lists.
-4. **Safe URLs** — allows simulation URLs in the Tenant Allow/Block List using the `AdvancedDelivery` subtype.
+4. **Simulation URLs cleanup** — removes the ATTACK Simulator entries that earlier versions added to the Tenant Allow/Block List (`AdvancedDelivery` URLs). Nothing is added there any more.
 5. **Connection Filter** — adds the current ATTACK Simulator sending IPs to the default IP allow list.
-6. **Advanced Delivery** — creates or updates the third-party phishing simulation rule with the current sending IPs and `ats.<email-domain>` values, matching the original working office-scripts implementation.
+6. **Advanced Delivery** — creates or updates the third-party phishing simulation rule with the current sending IPs and, as domains, each sender domain and `ats.<sender domain>`.
 
 Before applying changes, the script displays the IPs, domains, URLs, and policies it plans to update.
 
@@ -60,34 +60,30 @@ The names are similar, but they are separate Microsoft 365 mechanisms. These scr
 | **Safe URLs** | Tenant Allow/Block List, URL allow entries with subtype `AdvancedDelivery` | Tells Microsoft Defender that the URLs belong to an authorized non-Microsoft phishing simulation. |
 | **Safe Links** | Safe Links policies and their `DoNotRewriteUrls` lists | Microsoft time-of-click protection. Supported Outlook clients can call Safe Links through an API even when the visible URL is not wrapped. |
 
-The implementation intentionally mirrors the original working ATTACK Simulator office-scripts project:
+How the scripts use them:
 
-- Safe URLs are stored in the Tenant Allow/Block List with subtype `AdvancedDelivery`.
-- Only downloaded or explicitly entered landing page domains are added as Safe URLs.
-- The phishing simulation rule uses the downloaded sending IPs and `ats.<email-domain>` values.
+- **Simulation URLs to allow** (Tenant Allow/Block List, subtype `AdvancedDelivery`) stay empty. Microsoft allows the links of an email simulation that Advanced Delivery recognises, at delivery and at click time; the field is for simulations in Teams or Office documents.
+- **Advanced Delivery domains.** Microsoft matches a rule's domain against the message's MAIL FROM domain or a DKIM `d=` domain, and needs one domain and one IP to match. ATTACK Simulator's mail is signed first with `d=<sender domain>`, so the sender domain always matches. `ats.<sender domain>` matches the extra signature of the mail service's optional ATS compatibility mode, and is kept beside it.
 - Safe Links policies are not modified.
 - Microsoft warns that adding email phishing simulation URLs to `DoNotRewriteUrls` can produce unwanted URL-click alerts. The scripts therefore leave all Safe Links policies unchanged.
 - Outlook for Mac 16.74 or later and Outlook for Windows 16.0.15317.10000 or later can still show **Verifying link** while performing an API-only Safe Links check. This does not by itself mean Advanced Delivery failed.
 
-The `_safe-urls-add.ps1`, `_safe-urls-check.ps1`, and `_safe-urls-remove.ps1` commands manage only Tenant Allow/Block List entries with subtype `AdvancedDelivery`. They never call `Set-SafeLinksPolicy`.
+The `_safe-urls-*` commands touch only Tenant Allow/Block List entries with subtype `AdvancedDelivery`, and only the ones ATTACK Simulator added. They never call `Set-SafeLinksPolicy`.
 
 Microsoft references:
 
 - [Safe Links overview](https://learn.microsoft.com/en-us/microsoft-365/security/office-365-security/safe-links-about?view=o365-worldwide)
 - [Advanced Delivery for non-Microsoft phishing simulations](https://learn.microsoft.com/en-us/defender-office-365/advanced-delivery-policy-configure)
 
-## URL patterns
+## Simulation URLs cleanup
 
-The scripts add only landing page domains to the Advanced Delivery URL list.
+Earlier versions added every landing page domain to Simulation URLs, `s3-eu-west-1.amazonaws.com` included. That last entry exempted every page hosted on Amazon S3 in Ireland, real phishing included. Since 2026-11-27:
 
-For a landing page domain such as `training.example`, the scripts manage:
+- `_safe-urls-add.ps1` adds nothing; it lists what an earlier version left behind.
+- `_safe-urls-check.ps1` lists the same entries (read-only).
+- `_safe-urls-remove.ps1` and `whitelist.ps1` remove them.
 
-```text
-training.example/*
-*.training.example/*
-```
-
-Branded tracking hosts such as `links.sender.example` are not synthesized or added by `safe-urls`.
+For a landing page domain such as `training.example` the entries are `training.example/*` and `*.training.example/*`; the retired hosts `s3-eu-west-1.amazonaws.com` and `guardme.site` are always included. Entries you added yourself are never touched.
 
 ## Available commands
 
@@ -97,7 +93,7 @@ Every component has matching add, check, and remove commands.
 | --- | --- | --- | --- |
 | Allowed senders | `_allowed-senders-add.ps1` | `_allowed-senders-check.ps1` | `_allowed-senders-remove.ps1` |
 | Mailbox safe senders | `_safe-senders-add.ps1` | `_safe-senders-check.ps1` | `_safe-senders-remove.ps1` |
-| Advanced Delivery URLs | `_safe-urls-add.ps1` | `_safe-urls-check.ps1` | `_safe-urls-remove.ps1` |
+| Simulation URLs (cleanup only) | `_safe-urls-add.ps1` (lists, adds nothing) | `_safe-urls-check.ps1` | `_safe-urls-remove.ps1` |
 | Transport rule | `_transport-rule-add.ps1` | `_transport-rule-check.ps1` | `_transport-rule-remove.ps1` |
 | Microsoft 365 Defender | `_defender-add.ps1` | `_defender-check.ps1` | `_defender-remove.ps1` |
 
@@ -152,7 +148,7 @@ To remove the ATTACK Simulator configuration, run:
 ./_defender-remove.ps1
 ```
 
-The Safe URLs command removes the exact and wildcard Advanced Delivery URL patterns generated from the current landing page domains. It never changes customer Safe Links policies or exclusions.
+The Simulation URLs command removes the ATTACK Simulator entries an earlier version added (current landing page domains and the retired hosts). It never changes entries you added, customer Safe Links policies or exclusions.
 
 The Defender remove command removes the configured ATTACK Simulator IPs from the default Connection Filter policy and removes the existing third-party phishing simulation Advanced Delivery rule. Review the displayed plan before confirming removal.
 
@@ -188,9 +184,18 @@ The repository includes local tests that mock Microsoft 365 cmdlets and do not c
 pwsh -NoProfile -File tests/data.tests.ps1
 pwsh -NoProfile -File tests/defender.tests.ps1
 pwsh -NoProfile -File tests/safe-urls.tests.ps1
+pwsh -NoProfile -File tests/transport-rule.tests.ps1
 ```
 
 Contributions should preserve existing customer configuration, avoid broad policy replacement, and include regression coverage for every changed operation.
+
+## Changes
+
+### 2026-11-27
+
+- **Advanced Delivery** lists each sender domain and `ats.<sender domain>`. The sender domain is the `d=` of the first DKIM signature on every ATTACK Simulator message; `ats.<domain>` alone matched only while the mail service's optional ATS signature was on.
+- **Simulation URLs** are no longer added; the scripts remove the entries earlier versions added, the whole-S3 wildcard included.
+- **Transport rule** uses the downloaded sending IPs. It used to default to `168.245.96.234`, a retired, shared SendGrid address, and an existing rule was never updated.
 
 ## License
 

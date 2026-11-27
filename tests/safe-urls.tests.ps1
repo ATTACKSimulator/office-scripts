@@ -12,7 +12,15 @@ function t {
     return $key
 }
 
-$script:ExistingUrls = @("landing.example/*", "*.landing.example/*")
+# What an earlier version left behind (the S3 region included), and an entry
+# the customer added themselves.
+$script:ExistingUrls = @(
+    "landing.example/*",
+    "*.landing.example/*",
+    "s3-eu-west-1.amazonaws.com/*",
+    "*.s3-eu-west-1.amazonaws.com/*",
+    "customer.example/*"
+)
 $script:AddedUrls = @()
 $script:RemovedUrls = @()
 
@@ -27,21 +35,29 @@ function New-TenantAllowBlockListItems {
 }
 
 function Remove-TenantAllowBlockListItems {
-    param($ListType, $ListSubType, $Entries)
+    param($ListType, $ListSubType, $Entries, $ErrorAction)
     $script:RemovedUrls += $Entries
+    $script:ExistingUrls = @($script:ExistingUrls | Where-Object { $_ -ne $Entries })
 }
 
 . "$PSScriptRoot/../utils/safe-urls.ps1"
 
+# Simulation URLs are not needed for email simulations: nothing is added
 addSafeUrls -urls @("landing.example")
-assertTrue ($script:AddedUrls.Count -eq 2) "add must create the two patterns used by the original project"
-assertTrue ($script:AddedUrls -contains "landing.example/*") "add must create the exact landing pattern"
-assertTrue ($script:AddedUrls -contains "*.landing.example/*") "add must create the landing wildcard pattern"
-assertTrue (@($script:AddedUrls | Where-Object { $_ -like "*links.*" }).Count -eq 0) "safe URLs must not synthesize branded tracking domains"
+assertTrue ($script:AddedUrls.Count -eq 0) "add must not create any Simulation URL"
+
+$found = findSafeUrls -urls @("landing.example")
+assertTrue ($found.Count -eq 4) "check must find the landing patterns and the legacy S3 patterns"
+assertTrue (-not ($found -contains "customer.example/*")) "check must never claim a customer's own entry"
 
 removeSafeUrls -urls @("landing.example")
-assertTrue ($script:RemovedUrls.Count -eq 2) "remove must target the two original landing patterns"
-assertTrue ($script:RemovedUrls -contains "landing.example/*") "remove must target the exact landing pattern"
-assertTrue ($script:RemovedUrls -contains "*.landing.example/*") "remove must target the landing wildcard pattern"
+assertTrue ($script:RemovedUrls.Count -eq 4) "remove must take out every ATTACK Simulator entry, legacy S3 included"
+assertTrue ($script:RemovedUrls -contains "*.s3-eu-west-1.amazonaws.com/*") "remove must take out the whole-S3 wildcard an earlier version added"
+assertTrue (-not ($script:RemovedUrls -contains "customer.example/*")) "remove must keep the customer's own entries"
+assertTrue ($script:ExistingUrls -contains "customer.example/*") "the customer's entry stays"
+
+$script:RemovedUrls = @()
+removeSafeUrls -urls @("landing.example")
+assertTrue ($script:RemovedUrls.Count -eq 0) "remove must not call Microsoft for entries that are not there"
 
 Write-Host "safe URL tests passed"

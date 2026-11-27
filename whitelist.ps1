@@ -27,9 +27,10 @@ $allDomains = $emailDomains + $landingDomains | Select-Object -Unique
 
 try {
     addAllowedSenders -domains $allDomains
-    addTransportRule
+    addTransportRule -ips $ips
     addSafeSenders -domains $allDomains
-    addSafeUrls -urls $landingDomains
+    # Simulation URLs are not needed: take out what an earlier version added
+    removeSafeUrls -urls $landingDomains
     addDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains
 
     Write-Host (t "done_wait") -ForegroundColor green

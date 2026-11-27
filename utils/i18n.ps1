@@ -30,10 +30,7 @@ $script:Translations = @{
         "please_try_again" = "Please try again."
 
         # Safe URLs
-        "url_already_exists" = "{0} already exists in the safe urls list."
-        "adding_url" = "Adding {0} to the safe urls list."
         "removing_url" = "Removing {0} from the safe urls list."
-        "urls_in_list" = "The following urls are in the safe urls list:"
 
         # Defender
         "updated_connection_filter" = "Updated the default Connection Filter Policy with the new allowed IPs."
@@ -101,7 +98,7 @@ $script:Translations = @{
         # Transport Rule
         "creating_transport_rule" = "Creating the transport rule '{0}'..."
         "transport_rule_created" = "The transport rule '{0}' has been created."
-        "transport_rule_exists" = "The transport rule '{0}' already exists."
+        "transport_rule_exists" = "The transport rule '{0}' already exists with our current sending IPs."
         "failed_create_transport_rule" = "Failed to create transport rule '{0}': {1}"
         "transport_rule_not_exist" = "The transport rule '{0}' does not exist."
         "transport_rule_exists_check" = "The transport rule '{0}' exists."
@@ -124,23 +121,21 @@ $script:Translations = @{
         # Review
         "script_will_add" = "The script will add the following settings:"
         "allowed_senders_label" = " - Allowed Senders ({0}): {1}"
-        "transport_rule_label" = " - Transport Rule: Add a transport rule to allow emails from ATTACK Simulator"
+        "transport_rule_label" = " - Transport Rule: skip spam filtering for mail from our sending IPs ({0}): {1}"
         "safe_senders_label" = " - Safe Senders ({0}): {1}"
-        "safe_urls_label" = " - Safe URLs ({0}): {1}"
         "defender_ips_label" = " - Defender: Add the following IPs to the IP Allow List ({0}): {1}"
-        "defender_email_domains_label" = " - Defender: Add the following email domains to the Allow List ({0}): {1}"
-        "defender_landing_domains_label" = " - Defender: Add the following landing page domains to the Allow List ({0}): {1}"
+        "defender_email_domains_label" = " - Defender: Advanced Delivery domains, our sender domains and ats.<domain> ({0}): {1}"
         "review_confirm" = "Please review the settings and confirm"
 
         # Whitelist
-        "whitelist_intro" = "This script will whitelist ATTACK Simulator in Office 365. It combines the transport rule, safe senders, Advanced Delivery URLs, allowed senders, and Microsoft 365 Defender operations. Safe Links policies are not modified. One Exchange Online login prompt will appear."
+        "whitelist_intro" = "This script will whitelist ATTACK Simulator in Office 365. It combines the transport rule, safe senders, allowed senders and Microsoft 365 Defender (Advanced Delivery) operations, and removes the Simulation URLs that earlier versions added. Safe Links policies are not modified. One Exchange Online login prompt will appear."
         "done_wait" = "Done. Please wait 10 minutes for settings to be propagated."
         "error_occurred" = "An error occurred. Please try again."
 
         # Individual scripts
-        "safe_urls_add_intro" = "This script will add ATTACK Simulator landing page URLs to the Advanced Delivery URL allow list. Safe Links policies are not modified. A login prompt will appear shortly."
-        "safe_urls_remove_intro" = "This script will remove only ATTACK Simulator-owned entries from the Advanced Delivery URL allow list. Safe Links policies are not modified. A login prompt will appear shortly."
-        "safe_urls_check_intro" = "This script will check ATTACK Simulator entries in the Advanced Delivery URL allow list. A login prompt will appear shortly."
+        "safe_urls_add_intro" = "Simulation URLs to allow are not needed for email simulations, so this script no longer adds any. It only lists the ATTACK Simulator entries that earlier versions added. A login prompt will appear shortly."
+        "safe_urls_remove_intro" = "This script will remove the ATTACK Simulator entries that earlier versions added to the Advanced Delivery URL allow list (Simulation URLs). Other entries and Safe Links policies are not modified. A login prompt will appear shortly."
+        "safe_urls_check_intro" = "This script will list the ATTACK Simulator entries that earlier versions added to the Advanced Delivery URL allow list (Simulation URLs). A login prompt will appear shortly."
         "allowed_senders_add_intro" = "This script will add ATTACK Simulator domains to the default spam filter policy. A login prompt will appear shortly."
         "allowed_senders_remove_intro" = "This script will remove ATTACK Simulator domains from the default spam filter policy. A login prompt will appear shortly."
         "allowed_senders_check_intro" = "This script will check ATTACK Simulator domains in the default spam filter policy. A login prompt will appear shortly."
@@ -153,6 +148,17 @@ $script:Translations = @{
         "safe_senders_add_intro" = "This script will add ATTACK Simulator domains to the safe senders list for all mailboxes. A login prompt will appear shortly."
         "safe_senders_remove_intro" = "This script will remove ATTACK Simulator domains from the safe senders list for all mailboxes. A login prompt will appear shortly."
         "safe_senders_check_intro" = "This script will check if ATTACK Simulator domains are in the safe senders list. A login prompt will appear shortly."
+
+        # Registry v4 (2026-11-27): Simulation URLs cleanup, transport rule IPs
+        "safe_urls_not_needed" = "Simulation URLs to allow are not needed for email simulations: Microsoft allows their links automatically. Nothing was added."
+        "safe_urls_none_found" = "No ATTACK Simulator entries in the Simulation URLs list. Nothing to remove."
+        "safe_urls_leftovers" = "Earlier versions of these scripts added these Simulation URLs. They are not needed; remove them with _safe-urls-remove.ps1:"
+        "safe_urls_cleanup_label" = " - Simulation URLs: remove the ATTACK Simulator entries that earlier versions added (not needed for email simulations)"
+        "transport_rule_updated" = "The transport rule '{0}' now lists our current sending IPs."
+        "transport_rule_ips_ok" = "The transport rule '{0}' lists all our current sending IPs."
+        "transport_rule_missing_ips" = "The transport rule '{0}' is missing these sending IPs (run _transport-rule-add.ps1):"
+        "transport_rule_extra_ips" = "The transport rule '{0}' lists IPs we no longer send from (run _transport-rule-add.ps1 to update it):"
+        "invalid_ip" = "Invalid IP address or range: {0}"
 
         # Language selection
         "select_language" = "Select language / Seleccione idioma / Selectati limba / Epilogi glossa / Choisissez la langue / Sprache waehlen:"
@@ -187,10 +193,7 @@ $script:Translations = @{
         "please_try_again" = "Por favor intente de nuevo."
 
         # Safe URLs
-        "url_already_exists" = "{0} ya existe en la lista de URLs seguras."
-        "adding_url" = "Agregando {0} a la lista de URLs seguras."
         "removing_url" = "Eliminando {0} de la lista de URLs seguras."
-        "urls_in_list" = "Las siguientes URLs estan en la lista de URLs seguras:"
 
         # Defender
         "updated_connection_filter" = "Se actualizo la politica de filtro de conexion predeterminada con las nuevas IPs permitidas."
@@ -258,7 +261,7 @@ $script:Translations = @{
         # Transport Rule
         "creating_transport_rule" = "Creando la regla de transporte '{0}'..."
         "transport_rule_created" = "La regla de transporte '{0}' ha sido creada."
-        "transport_rule_exists" = "La regla de transporte '{0}' ya existe."
+        "transport_rule_exists" = "La regla de transporte '{0}' ya existe con nuestras IPs de envio actuales."
         "failed_create_transport_rule" = "Error al crear la regla de transporte '{0}': {1}"
         "transport_rule_not_exist" = "La regla de transporte '{0}' no existe."
         "transport_rule_exists_check" = "La regla de transporte '{0}' existe."
@@ -281,23 +284,21 @@ $script:Translations = @{
         # Review
         "script_will_add" = "El script agregara las siguientes configuraciones:"
         "allowed_senders_label" = " - Remitentes Permitidos ({0}): {1}"
-        "transport_rule_label" = " - Regla de Transporte: Agregar una regla de transporte para permitir correos de ATTACK Simulator"
+        "transport_rule_label" = " - Regla de Transporte: Omitir el filtrado de spam para el correo de nuestras IPs de envio ({0}): {1}"
         "safe_senders_label" = " - Remitentes Seguros ({0}): {1}"
-        "safe_urls_label" = " - URLs Seguras ({0}): {1}"
         "defender_ips_label" = " - Defender: Agregar las siguientes IPs a la lista de IPs permitidas ({0}): {1}"
-        "defender_email_domains_label" = " - Defender: Agregar los siguientes dominios de correo a la lista de permitidos ({0}): {1}"
-        "defender_landing_domains_label" = " - Defender: Agregar los siguientes dominios de paginas de destino a la lista de permitidos ({0}): {1}"
+        "defender_email_domains_label" = " - Defender: Dominios de Advanced Delivery, nuestros dominios remitentes y ats.<domain> ({0}): {1}"
         "review_confirm" = "Por favor revise la configuracion y confirme"
 
         # Whitelist
-        "whitelist_intro" = "Este script agregara ATTACK Simulator a la lista blanca de Office 365. Combina las reglas de transporte, remitentes seguros, URLs de Entrega avanzada, remitentes permitidos y Microsoft 365 Defender. Las politicas de Safe Links no se modifican. Aparecera una solicitud de inicio de sesion de Exchange Online."
+        "whitelist_intro" = "Este script agregara ATTACK Simulator a la lista blanca de Office 365. Combina las operaciones de regla de transporte, remitentes seguros, remitentes permitidos y Microsoft 365 Defender (Advanced Delivery), y elimina las Simulation URLs que agregaron las versiones anteriores. Las politicas de Safe Links no se modifican. Aparecera una sola solicitud de inicio de sesion de Exchange Online."
         "done_wait" = "Listo. Por favor espere 10 minutos para que la configuracion se propague."
         "error_occurred" = "Ocurrio un error. Por favor intente de nuevo."
 
         # Individual scripts
-        "safe_urls_add_intro" = "Este script agregara las URLs de ATTACK Simulator a la lista de URLs de Entrega avanzada. No modifica Safe Links. Aparecera una solicitud de inicio de sesion en breve."
-        "safe_urls_remove_intro" = "Este script eliminara solo las URLs propiedad de ATTACK Simulator de la lista de Entrega avanzada. No modifica Safe Links. Aparecera una solicitud de inicio de sesion en breve."
-        "safe_urls_check_intro" = "Este script verificara las URLs de ATTACK Simulator en la lista de Entrega avanzada. Aparecera una solicitud de inicio de sesion en breve."
+        "safe_urls_add_intro" = "Las Simulation URLs to allow no son necesarias para las simulaciones por correo, por lo que este script ya no agrega ninguna. Solo muestra las entradas de ATTACK Simulator que agregaron las versiones anteriores. Aparecera una solicitud de inicio de sesion en breve."
+        "safe_urls_remove_intro" = "Este script eliminara las entradas de ATTACK Simulator que las versiones anteriores agregaron a la lista de URLs permitidas de Advanced Delivery (Simulation URLs). Las otras entradas y las politicas de Safe Links no se modifican. Aparecera una solicitud de inicio de sesion en breve."
+        "safe_urls_check_intro" = "Este script mostrara las entradas de ATTACK Simulator que las versiones anteriores agregaron a la lista de URLs permitidas de Advanced Delivery (Simulation URLs). Aparecera una solicitud de inicio de sesion en breve."
         "allowed_senders_add_intro" = "Este script agregara los dominios de ATTACK Simulator a la politica de filtro de spam predeterminada. Aparecera una solicitud de inicio de sesion en breve."
         "allowed_senders_remove_intro" = "Este script eliminara los dominios de ATTACK Simulator de la politica de filtro de spam predeterminada. Aparecera una solicitud de inicio de sesion en breve."
         "allowed_senders_check_intro" = "Este script verificara los dominios de ATTACK Simulator en la politica de filtro de spam predeterminada. Aparecera una solicitud de inicio de sesion en breve."
@@ -310,6 +311,17 @@ $script:Translations = @{
         "safe_senders_add_intro" = "Este script agregara los dominios de ATTACK Simulator a la lista de remitentes seguros para todos los buzones. Aparecera una solicitud de inicio de sesion en breve."
         "safe_senders_remove_intro" = "Este script eliminara los dominios de ATTACK Simulator de la lista de remitentes seguros para todos los buzones. Aparecera una solicitud de inicio de sesion en breve."
         "safe_senders_check_intro" = "Este script verificara si los dominios de ATTACK Simulator estan en la lista de remitentes seguros. Aparecera una solicitud de inicio de sesion en breve."
+
+        # Registry v4 (2026-11-27): Simulation URLs cleanup, transport rule IPs
+        "safe_urls_not_needed" = "Las Simulation URLs to allow no son necesarias para las simulaciones por correo: Microsoft permite sus enlaces automaticamente. No se agrego nada."
+        "safe_urls_none_found" = "No hay entradas de ATTACK Simulator en la lista de Simulation URLs. No hay nada que eliminar."
+        "safe_urls_leftovers" = "Las versiones anteriores de estos scripts agregaron estas Simulation URLs. No son necesarias; eliminelas con _safe-urls-remove.ps1:"
+        "safe_urls_cleanup_label" = " - Simulation URLs: Eliminar las entradas de ATTACK Simulator que agregaron las versiones anteriores (no son necesarias para las simulaciones por correo)"
+        "transport_rule_updated" = "La regla de transporte '{0}' ahora incluye nuestras IPs de envio actuales."
+        "transport_rule_ips_ok" = "La regla de transporte '{0}' incluye todas nuestras IPs de envio actuales."
+        "transport_rule_missing_ips" = "A la regla de transporte '{0}' le faltan estas IPs de envio (ejecute _transport-rule-add.ps1):"
+        "transport_rule_extra_ips" = "La regla de transporte '{0}' incluye IPs desde las que ya no enviamos (ejecute _transport-rule-add.ps1 para actualizarla):"
+        "invalid_ip" = "Direccion IP o rango invalido: {0}"
 
         # Language selection
         "select_language" = "Select language / Seleccione idioma / Selectati limba / Epilogi glossa / Choisissez la langue / Sprache waehlen:"
@@ -344,10 +356,7 @@ $script:Translations = @{
         "please_try_again" = "Va rugam incercati din nou."
 
         # Safe URLs
-        "url_already_exists" = "{0} exista deja in lista de URL-uri sigure."
-        "adding_url" = "Se adauga {0} in lista de URL-uri sigure."
         "removing_url" = "Se elimina {0} din lista de URL-uri sigure."
-        "urls_in_list" = "Urmatoarele URL-uri sunt in lista de URL-uri sigure:"
 
         # Defender
         "updated_connection_filter" = "Politica de filtrare a conexiunii implicita a fost actualizata cu noile IP-uri permise."
@@ -415,7 +424,7 @@ $script:Translations = @{
         # Transport Rule
         "creating_transport_rule" = "Se creeaza regula de transport '{0}'..."
         "transport_rule_created" = "Regula de transport '{0}' a fost creata."
-        "transport_rule_exists" = "Regula de transport '{0}' exista deja."
+        "transport_rule_exists" = "Regula de transport '{0}' exista deja si contine IP-urile noastre de trimitere actuale."
         "failed_create_transport_rule" = "Eroare la crearea regulii de transport '{0}': {1}"
         "transport_rule_not_exist" = "Regula de transport '{0}' nu exista."
         "transport_rule_exists_check" = "Regula de transport '{0}' exista."
@@ -438,23 +447,21 @@ $script:Translations = @{
         # Review
         "script_will_add" = "Scriptul va adauga urmatoarele setari:"
         "allowed_senders_label" = " - Expeditori Permisi ({0}): {1}"
-        "transport_rule_label" = " - Regula de Transport: Adaugare regula de transport pentru a permite emailuri de la ATTACK Simulator"
+        "transport_rule_label" = " - Regula de Transport: Ocolire filtrare spam pentru emailurile de pe IP-urile noastre de trimitere ({0}): {1}"
         "safe_senders_label" = " - Expeditori Siguri ({0}): {1}"
-        "safe_urls_label" = " - URL-uri Sigure ({0}): {1}"
         "defender_ips_label" = " - Defender: Adaugare urmatoarele IP-uri in lista de IP-uri permise ({0}): {1}"
-        "defender_email_domains_label" = " - Defender: Adaugare urmatoarele domenii de email in lista de permise ({0}): {1}"
-        "defender_landing_domains_label" = " - Defender: Adaugare urmatoarele domenii pentru pagini de destinatie in lista de permise ({0}): {1}"
+        "defender_email_domains_label" = " - Defender: Domenii Advanced Delivery, domeniile noastre de expeditor si ats.<domain> ({0}): {1}"
         "review_confirm" = "Va rugam sa revizuiti setarile si sa confirmati"
 
         # Whitelist
-        "whitelist_intro" = "Acest script va adauga ATTACK Simulator in lista alba Office 365. Combina regula de transport, expeditorii siguri, URL-urile Advanced Delivery, expeditorii permisi si Microsoft 365 Defender. Politicile Safe Links nu sunt modificate. Va aparea o singura cerere de autentificare Exchange Online."
+        "whitelist_intro" = "Acest script va adauga ATTACK Simulator in lista alba Office 365. Combina operatiunile pentru regula de transport, expeditorii siguri, expeditorii permisi si Microsoft 365 Defender (Advanced Delivery) si elimina Simulation URLs adaugate de versiunile anterioare. Politicile Safe Links nu sunt modificate. Va aparea o singura cerere de autentificare Exchange Online."
         "done_wait" = "Gata. Va rugam asteptati 10 minute pentru propagarea setarilor."
         "error_occurred" = "A aparut o eroare. Va rugam incercati din nou."
 
         # Individual scripts
-        "safe_urls_add_intro" = "Acest script va adauga URL-urile ATTACK Simulator in lista Advanced Delivery. Nu modifica Safe Links. O cerere de autentificare va aparea in curand."
-        "safe_urls_remove_intro" = "Acest script va elimina doar URL-urile detinute de ATTACK Simulator din lista Advanced Delivery. Nu modifica Safe Links. O cerere de autentificare va aparea in curand."
-        "safe_urls_check_intro" = "Acest script va verifica URL-urile ATTACK Simulator din lista Advanced Delivery. O cerere de autentificare va aparea in curand."
+        "safe_urls_add_intro" = "Simulation URLs to allow nu sunt necesare pentru simularile prin email, asa ca acest script nu mai adauga niciun URL. Afiseaza doar intrarile ATTACK Simulator adaugate de versiunile anterioare. O cerere de autentificare va aparea in curand."
+        "safe_urls_remove_intro" = "Acest script va elimina intrarile ATTACK Simulator pe care versiunile anterioare le-au adaugat in lista de URL-uri permise din Advanced Delivery (Simulation URLs). Celelalte intrari si politicile Safe Links nu sunt modificate. O cerere de autentificare va aparea in curand."
+        "safe_urls_check_intro" = "Acest script va afisa intrarile ATTACK Simulator pe care versiunile anterioare le-au adaugat in lista de URL-uri permise din Advanced Delivery (Simulation URLs). O cerere de autentificare va aparea in curand."
         "allowed_senders_add_intro" = "Acest script va adauga domeniile ATTACK Simulator in politica implicita de filtrare spam. O cerere de autentificare va aparea in curand."
         "allowed_senders_remove_intro" = "Acest script va elimina domeniile ATTACK Simulator din politica implicita de filtrare spam. O cerere de autentificare va aparea in curand."
         "allowed_senders_check_intro" = "Acest script va verifica domeniile ATTACK Simulator in politica implicita de filtrare spam. O cerere de autentificare va aparea in curand."
@@ -467,6 +474,17 @@ $script:Translations = @{
         "safe_senders_add_intro" = "Acest script va adauga domeniile ATTACK Simulator in lista de expeditori siguri pentru toate cutiile postale. O cerere de autentificare va aparea in curand."
         "safe_senders_remove_intro" = "Acest script va elimina domeniile ATTACK Simulator din lista de expeditori siguri pentru toate cutiile postale. O cerere de autentificare va aparea in curand."
         "safe_senders_check_intro" = "Acest script va verifica daca domeniile ATTACK Simulator sunt in lista de expeditori siguri. O cerere de autentificare va aparea in curand."
+
+        # Registry v4 (2026-11-27): Simulation URLs cleanup, transport rule IPs
+        "safe_urls_not_needed" = "Simulation URLs to allow nu sunt necesare pentru simularile prin email: Microsoft permite automat linkurile din aceste simulari. Nu s-a adaugat nimic."
+        "safe_urls_none_found" = "Nu exista intrari ATTACK Simulator in lista Simulation URLs. Nu este nimic de eliminat."
+        "safe_urls_leftovers" = "Versiunile anterioare ale acestor scripturi au adaugat aceste Simulation URLs. Nu sunt necesare; eliminati-le cu _safe-urls-remove.ps1:"
+        "safe_urls_cleanup_label" = " - Simulation URLs: Eliminare intrari ATTACK Simulator adaugate de versiunile anterioare (nu sunt necesare pentru simularile prin email)"
+        "transport_rule_updated" = "Regula de transport '{0}' contine acum IP-urile noastre de trimitere actuale."
+        "transport_rule_ips_ok" = "Regula de transport '{0}' contine toate IP-urile noastre de trimitere actuale."
+        "transport_rule_missing_ips" = "Urmatoarele IP-uri de trimitere lipsesc din regula de transport '{0}' (rulati _transport-rule-add.ps1):"
+        "transport_rule_extra_ips" = "Regula de transport '{0}' contine IP-uri de pe care nu mai trimitem (rulati _transport-rule-add.ps1 pentru a o actualiza):"
+        "invalid_ip" = "Adresa IP sau intervalul IP este invalid: {0}"
 
         # Language selection
         "select_language" = "Select language / Seleccione idioma / Selectati limba / Epilogi glossa / Choisissez la langue / Sprache waehlen:"
@@ -501,10 +519,7 @@ $script:Translations = @{
         "please_try_again" = "Parakalw prospathiste xana."
 
         # Safe URLs
-        "url_already_exists" = "{0} yparchi idi sti lista asfalon URL."
-        "adding_url" = "Prostithete {0} sti lista asfalon URL."
         "removing_url" = "Afaireitai {0} apo ti lista asfalon URL."
-        "urls_in_list" = "Ta akolutha URL einai sti lista asfalon URL:"
 
         # Defender
         "updated_connection_filter" = "I proepilegmeni politiki filtrou syndesis enimerothike me tis nees epitrepomenes IP."
@@ -572,7 +587,7 @@ $script:Translations = @{
         # Transport Rule
         "creating_transport_rule" = "Dimiourgeitai o kanonas metaforas '{0}'..."
         "transport_rule_created" = "O kanonas metaforas '{0}' dimiourgithike."
-        "transport_rule_exists" = "O kanonas metaforas '{0}' yparchi idi."
+        "transport_rule_exists" = "O kanonas metaforas '{0}' yparchei idi me tis trechouses IP apostolis mas."
         "failed_create_transport_rule" = "Apotychian i dimiourgia tou kanona metaforas '{0}': {1}"
         "transport_rule_not_exist" = "O kanonas metaforas '{0}' den yparchi."
         "transport_rule_exists_check" = "O kanonas metaforas '{0}' yparchi."
@@ -595,23 +610,21 @@ $script:Translations = @{
         # Review
         "script_will_add" = "To script tha prosthesei tis akoulouthes rythmiseis:"
         "allowed_senders_label" = " - Epitrepomenoi Apostoleis ({0}): {1}"
-        "transport_rule_label" = " - Kanonas Metaforas: Prosthiki kanona metaforas gia na epitrepei ta emails apo to ATTACK Simulator"
+        "transport_rule_label" = " - Kanonas Metaforas: Parakampsi tou filtrou spam gia tin allilografia apo tis IP apostolis mas ({0}): {1}"
         "safe_senders_label" = " - Asfaleis Apostoleis ({0}): {1}"
-        "safe_urls_label" = " - Asfaleis URL ({0}): {1}"
         "defender_ips_label" = " - Defender: Prosthiki ton akolouthon IP sti lista epitrepomonon IP ({0}): {1}"
-        "defender_email_domains_label" = " - Defender: Prosthiki ton akolouthon domains email sti lista epitrepomonon ({0}): {1}"
-        "defender_landing_domains_label" = " - Defender: Prosthiki ton akolouthon domains selidon proorismou sti lista epitrepomonon ({0}): {1}"
+        "defender_email_domains_label" = " - Defender: Domains sto Advanced Delivery, ta domains apostolea mas kai to ats.<domain> ({0}): {1}"
         "review_confirm" = "Parakalw elegxte tis rythmiseis kai epibebaioste"
 
         # Whitelist
-        "whitelist_intro" = "Afto to script tha prosthesei to ATTACK Simulator sti leuki lista tou Office 365. Syndyazei kanona metaforas, asfaleis apostoleis, URL Advanced Delivery, epitrepomenous apostoleis kai Microsoft 365 Defender. Oi politikes Safe Links den tropopoiountai. Tha emfanistei mia aitisi syndesis Exchange Online."
+        "whitelist_intro" = "Afto to script tha prosthesei to ATTACK Simulator sti leuki lista tou Office 365. Syndyazei tis energeies gia ton kanona metaforas, tous asfaleis apostoleis, tous epitrepomenous apostoleis kai to Microsoft 365 Defender (Advanced Delivery). Afairei episis ta Simulation URLs pou prosthesan proigoumenes ekdoseis. Oi politikes Safe Links den tropopoiountai. Tha emfanistei mia aitisi syndesis Exchange Online."
         "done_wait" = "Oloklirothike. Parakalw permenete 10 lepta gia na diadothoun oi rythmiseis."
         "error_occurred" = "Parousiasti sfalma. Parakalw prospathiste xana."
 
         # Individual scripts
-        "safe_urls_add_intro" = "Afto to script tha prosthesei ta URL tou ATTACK Simulator sti lista Advanced Delivery. Den tropopoiei to Safe Links. Mia aitisi syndesis tha emfanistei syntoma."
-        "safe_urls_remove_intro" = "Afto to script tha afairesei mono ta URL tou ATTACK Simulator apo ti lista Advanced Delivery. Den tropopoiei to Safe Links. Mia aitisi syndesis tha emfanistei syntoma."
-        "safe_urls_check_intro" = "Afto to script tha elegxei ta URL tou ATTACK Simulator sti lista Advanced Delivery. Mia aitisi syndesis tha emfanistei syntoma."
+        "safe_urls_add_intro" = "Ta Simulation URLs to allow den chreiazontai gia tis prosomoioseis email, opote afto to script den prosthetei pleon kanena. Emfanizei mono tis kataxoriseis tou ATTACK Simulator pou prosthesan proigoumenes ekdoseis. Mia aitisi syndesis tha emfanistei syntoma."
+        "safe_urls_remove_intro" = "Afto to script tha afairesei tis kataxoriseis tou ATTACK Simulator pou prosthesan proigoumenes ekdoseis sti lista epitrepomenon URL tou Advanced Delivery (Simulation URLs). Oi alles kataxoriseis kai oi politikes Safe Links den tropopoiountai. Mia aitisi syndesis tha emfanistei syntoma."
+        "safe_urls_check_intro" = "Afto to script tha emfanisei tis kataxoriseis tou ATTACK Simulator pou prosthesan proigoumenes ekdoseis sti lista epitrepomenon URL tou Advanced Delivery (Simulation URLs). Mia aitisi syndesis tha emfanistei syntoma."
         "allowed_senders_add_intro" = "Afto to script tha prosthesei ta domains tou ATTACK Simulator stin proepilegmeni politiki filtrou spam. Mia aitisi syndesis tha emfanistei syntoma."
         "allowed_senders_remove_intro" = "Afto to script tha afairesei ta domains tou ATTACK Simulator apo tin proepilegmeni politiki filtrou spam. Mia aitisi syndesis tha emfanistei syntoma."
         "allowed_senders_check_intro" = "Afto to script tha elegxei ta domains tou ATTACK Simulator stin proepilegmeni politiki filtrou spam. Mia aitisi syndesis tha emfanistei syntoma."
@@ -624,6 +637,17 @@ $script:Translations = @{
         "safe_senders_add_intro" = "Afto to script tha prosthesei ta domains tou ATTACK Simulator sti lista asfalon apostoleon gia ola ta grammatokivotia. Mia aitisi syndesis tha emfanistei syntoma."
         "safe_senders_remove_intro" = "Afto to script tha afairesei ta domains tou ATTACK Simulator apo ti lista asfalon apostoleon gia ola ta grammatokivotia. Mia aitisi syndesis tha emfanistei syntoma."
         "safe_senders_check_intro" = "Afto to script tha elegxei an ta domains tou ATTACK Simulator einai sti lista asfalon apostoleon. Mia aitisi syndesis tha emfanistei syntoma."
+
+        # Registry v4 (2026-11-27): Simulation URLs cleanup, transport rule IPs
+        "safe_urls_not_needed" = "Ta Simulation URLs to allow den chreiazontai gia tis prosomoioseis email: i Microsoft epitrepei aftomata tous syndesmous tous. Den prostethike tipota."
+        "safe_urls_none_found" = "Den yparchoun kataxoriseis tou ATTACK Simulator sti lista Simulation URLs. Den yparchei tipota gia afairesi."
+        "safe_urls_leftovers" = "Proigoumenes ekdoseis afton ton scripts prosthesan afta ta Simulation URLs. Den chreiazontai. Afaireste ta me to _safe-urls-remove.ps1:"
+        "safe_urls_cleanup_label" = " - Simulation URLs: Afairesi ton kataxoriseon tou ATTACK Simulator pou prosthesan proigoumenes ekdoseis (den chreiazontai gia tis prosomoioseis email)"
+        "transport_rule_updated" = "O kanonas metaforas '{0}' periechei pleon tis trechouses IP apostolis mas."
+        "transport_rule_ips_ok" = "O kanonas metaforas '{0}' periechei oles tis trechouses IP apostolis mas."
+        "transport_rule_missing_ips" = "Ston kanona metaforas '{0}' leipoun oi akolouthes IP apostolis (ekteleste to _transport-rule-add.ps1):"
+        "transport_rule_extra_ips" = "O kanonas metaforas '{0}' periechei IP apo tis opoies den stelnoume pleon (ekteleste to _transport-rule-add.ps1 gia na ton enimerosete):"
+        "invalid_ip" = "Mi egkyri diefthynsi IP i evros: {0}"
 
         # Language selection
         "select_language" = "Select language / Seleccione idioma / Selectati limba / Epilogi glossa / Choisissez la langue / Sprache waehlen:"
@@ -658,10 +682,7 @@ $script:Translations = @{
         "please_try_again" = "Veuillez reessayer."
 
         # Safe URLs
-        "url_already_exists" = "{0} existe deja dans la liste des URLs securisees."
-        "adding_url" = "Ajout de {0} a la liste des URLs securisees."
         "removing_url" = "Suppression de {0} de la liste des URLs securisees."
-        "urls_in_list" = "Les URLs suivantes sont dans la liste des URLs securisees:"
 
         # Defender
         "updated_connection_filter" = "La politique de filtre de connexion par defaut a ete mise a jour avec les nouvelles IP autorisees."
@@ -729,7 +750,7 @@ $script:Translations = @{
         # Transport Rule
         "creating_transport_rule" = "Creation de la regle de transport '{0}'..."
         "transport_rule_created" = "La regle de transport '{0}' a ete creee."
-        "transport_rule_exists" = "La regle de transport '{0}' existe deja."
+        "transport_rule_exists" = "La regle de transport '{0}' existe deja avec nos IP d'envoi actuelles."
         "failed_create_transport_rule" = "Echec de la creation de la regle de transport '{0}': {1}"
         "transport_rule_not_exist" = "La regle de transport '{0}' n'existe pas."
         "transport_rule_exists_check" = "La regle de transport '{0}' existe."
@@ -752,23 +773,21 @@ $script:Translations = @{
         # Review
         "script_will_add" = "Le script ajoutera les parametres suivants:"
         "allowed_senders_label" = " - Expediteurs Autorises ({0}): {1}"
-        "transport_rule_label" = " - Regle de Transport: Ajouter une regle de transport pour autoriser les emails d'ATTACK Simulator"
+        "transport_rule_label" = " - Regle de Transport: Contourner le filtrage antispam pour les emails provenant de nos IP d'envoi ({0}): {1}"
         "safe_senders_label" = " - Expediteurs Surs ({0}): {1}"
-        "safe_urls_label" = " - URLs Securisees ({0}): {1}"
         "defender_ips_label" = " - Defender: Ajouter les IP suivantes a la liste des IP autorisees ({0}): {1}"
-        "defender_email_domains_label" = " - Defender: Ajouter les domaines email suivants a la liste des autorises ({0}): {1}"
-        "defender_landing_domains_label" = " - Defender: Ajouter les domaines de pages de destination suivants a la liste des autorises ({0}): {1}"
+        "defender_email_domains_label" = " - Defender: Domaines Advanced Delivery, nos domaines expediteurs et ats.<domain> ({0}): {1}"
         "review_confirm" = "Veuillez verifier les parametres et confirmer"
 
         # Whitelist
-        "whitelist_intro" = "Ce script ajoutera ATTACK Simulator a la liste blanche d'Office 365. Il combine la regle de transport, les expediteurs surs, les URLs Advanced Delivery, les expediteurs autorises et Microsoft 365 Defender. Les politiques Safe Links ne sont pas modifiees. Une invite de connexion Exchange Online apparaitra."
+        "whitelist_intro" = "Ce script ajoutera ATTACK Simulator a la liste blanche d'Office 365. Il combine les operations sur la regle de transport, les expediteurs surs, les expediteurs autorises et Microsoft 365 Defender (Advanced Delivery), et supprime les Simulation URLs ajoutees par les versions precedentes. Les politiques Safe Links ne sont pas modifiees. Une seule invite de connexion Exchange Online apparaitra."
         "done_wait" = "Termine. Veuillez patienter 10 minutes pour que les parametres soient propages."
         "error_occurred" = "Une erreur s'est produite. Veuillez reessayer."
 
         # Individual scripts
-        "safe_urls_add_intro" = "Ce script ajoutera les URLs ATTACK Simulator a la liste Advanced Delivery. Il ne modifie pas Safe Links. Une invite de connexion apparaitra sous peu."
-        "safe_urls_remove_intro" = "Ce script supprimera uniquement les URLs ATTACK Simulator de la liste Advanced Delivery. Il ne modifie pas Safe Links. Une invite de connexion apparaitra sous peu."
-        "safe_urls_check_intro" = "Ce script verifiera les URLs ATTACK Simulator dans la liste Advanced Delivery. Une invite de connexion apparaitra sous peu."
+        "safe_urls_add_intro" = "Les Simulation URLs to allow ne sont pas necessaires pour les simulations par email, ce script n'en ajoute donc plus aucune. Il affiche seulement les entrees ATTACK Simulator ajoutees par les versions precedentes. Une invite de connexion apparaitra sous peu."
+        "safe_urls_remove_intro" = "Ce script supprimera les entrees ATTACK Simulator ajoutees par les versions precedentes a la liste des URLs autorisees d'Advanced Delivery (Simulation URLs). Les autres entrees et les politiques Safe Links ne sont pas modifiees. Une invite de connexion apparaitra sous peu."
+        "safe_urls_check_intro" = "Ce script affichera les entrees ATTACK Simulator ajoutees par les versions precedentes a la liste des URLs autorisees d'Advanced Delivery (Simulation URLs). Une invite de connexion apparaitra sous peu."
         "allowed_senders_add_intro" = "Ce script ajoutera les domaines ATTACK Simulator a la politique de filtre antispam par defaut. Une invite de connexion apparaitra sous peu."
         "allowed_senders_remove_intro" = "Ce script supprimera les domaines ATTACK Simulator de la politique de filtre antispam par defaut. Une invite de connexion apparaitra sous peu."
         "allowed_senders_check_intro" = "Ce script verifiera les domaines ATTACK Simulator dans la politique de filtre antispam par defaut. Une invite de connexion apparaitra sous peu."
@@ -781,6 +800,17 @@ $script:Translations = @{
         "safe_senders_add_intro" = "Ce script ajoutera les domaines ATTACK Simulator a la liste des expediteurs surs pour toutes les boites aux lettres. Une invite de connexion apparaitra sous peu."
         "safe_senders_remove_intro" = "Ce script supprimera les domaines ATTACK Simulator de la liste des expediteurs surs pour toutes les boites aux lettres. Une invite de connexion apparaitra sous peu."
         "safe_senders_check_intro" = "Ce script verifiera si les domaines ATTACK Simulator sont dans la liste des expediteurs surs. Une invite de connexion apparaitra sous peu."
+
+        # Registry v4 (2026-11-27): Simulation URLs cleanup, transport rule IPs
+        "safe_urls_not_needed" = "Les Simulation URLs to allow ne sont pas necessaires pour les simulations par email: Microsoft autorise automatiquement leurs liens. Rien n'a ete ajoute."
+        "safe_urls_none_found" = "Aucune entree ATTACK Simulator dans la liste Simulation URLs. Rien a supprimer."
+        "safe_urls_leftovers" = "Les versions precedentes de ces scripts ont ajoute ces Simulation URLs. Elles ne sont pas necessaires; supprimez-les avec _safe-urls-remove.ps1:"
+        "safe_urls_cleanup_label" = " - Simulation URLs: Supprimer les entrees ATTACK Simulator ajoutees par les versions precedentes (inutiles pour les simulations par email)"
+        "transport_rule_updated" = "La regle de transport '{0}' contient desormais nos IP d'envoi actuelles."
+        "transport_rule_ips_ok" = "La regle de transport '{0}' contient toutes nos IP d'envoi actuelles."
+        "transport_rule_missing_ips" = "Il manque ces IP d'envoi dans la regle de transport '{0}' (executez _transport-rule-add.ps1):"
+        "transport_rule_extra_ips" = "La regle de transport '{0}' contient des IP depuis lesquelles nous n'envoyons plus (executez _transport-rule-add.ps1 pour la mettre a jour):"
+        "invalid_ip" = "Adresse IP ou plage invalide: {0}"
 
         # Language selection
         "select_language" = "Select language / Seleccione idioma / Selectati limba / Epilogi glossa / Choisissez la langue / Sprache waehlen:"
@@ -815,10 +845,7 @@ $script:Translations = @{
         "please_try_again" = "Bitte versuchen Sie es erneut."
 
         # Safe URLs
-        "url_already_exists" = "{0} existiert bereits in der Liste sicherer URLs."
-        "adding_url" = "{0} wird zur Liste sicherer URLs hinzugefuegt."
         "removing_url" = "{0} wird aus der Liste sicherer URLs entfernt."
-        "urls_in_list" = "Die folgenden URLs befinden sich in der Liste sicherer URLs:"
 
         # Defender
         "updated_connection_filter" = "Die Standard-Verbindungsfilterrichtlinie wurde mit den neuen erlaubten IPs aktualisiert."
@@ -886,7 +913,7 @@ $script:Translations = @{
         # Transport Rule
         "creating_transport_rule" = "Transportregel '{0}' wird erstellt..."
         "transport_rule_created" = "Die Transportregel '{0}' wurde erstellt."
-        "transport_rule_exists" = "Die Transportregel '{0}' existiert bereits."
+        "transport_rule_exists" = "Die Transportregel '{0}' existiert bereits mit unseren aktuellen Sende-IPs."
         "failed_create_transport_rule" = "Fehler beim Erstellen der Transportregel '{0}': {1}"
         "transport_rule_not_exist" = "Die Transportregel '{0}' existiert nicht."
         "transport_rule_exists_check" = "Die Transportregel '{0}' existiert."
@@ -909,23 +936,21 @@ $script:Translations = @{
         # Review
         "script_will_add" = "Das Skript wird die folgenden Einstellungen hinzufuegen:"
         "allowed_senders_label" = " - Erlaubte Absender ({0}): {1}"
-        "transport_rule_label" = " - Transportregel: Transportregel hinzufuegen, um E-Mails von ATTACK Simulator zu erlauben"
+        "transport_rule_label" = " - Transportregel: Spamfilterung fuer E-Mails von unseren Sende-IPs ueberspringen ({0}): {1}"
         "safe_senders_label" = " - Sichere Absender ({0}): {1}"
-        "safe_urls_label" = " - Sichere URLs ({0}): {1}"
         "defender_ips_label" = " - Defender: Folgende IPs zur IP-Erlaubnisliste hinzufuegen ({0}): {1}"
-        "defender_email_domains_label" = " - Defender: Folgende E-Mail-Domains zur Erlaubnisliste hinzufuegen ({0}): {1}"
-        "defender_landing_domains_label" = " - Defender: Folgende Landingpage-Domains zur Erlaubnisliste hinzufuegen ({0}): {1}"
+        "defender_email_domains_label" = " - Defender: Advanced-Delivery-Domains, unsere Absenderdomains und ats.<domain> ({0}): {1}"
         "review_confirm" = "Bitte ueberpruefen Sie die Einstellungen und bestaetigen Sie"
 
         # Whitelist
-        "whitelist_intro" = "Dieses Skript wird ATTACK Simulator zur Office 365 Whitelist hinzufuegen. Es kombiniert Transportregel, sichere Absender, Advanced-Delivery-URLs, erlaubte Absender und Microsoft 365 Defender. Safe-Links-Richtlinien werden nicht geaendert. Eine Exchange-Online-Anmeldeaufforderung erscheint."
+        "whitelist_intro" = "Dieses Skript wird ATTACK Simulator zur Office 365 Whitelist hinzufuegen. Es kombiniert die Schritte Transportregel, sichere Absender, erlaubte Absender und Microsoft 365 Defender (Advanced Delivery) und entfernt die Simulation URLs, die fruehere Versionen hinzugefuegt haben. Safe-Links-Richtlinien werden nicht geaendert. Es erscheint eine einzige Exchange-Online-Anmeldeaufforderung."
         "done_wait" = "Fertig. Bitte warten Sie 10 Minuten, bis die Einstellungen uebernommen wurden."
         "error_occurred" = "Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut."
 
         # Individual scripts
-        "safe_urls_add_intro" = "Dieses Skript wird ATTACK Simulator URLs zur Advanced-Delivery-Liste hinzufuegen. Safe Links wird nicht geaendert. Eine Anmeldeaufforderung erscheint in Kuerze."
-        "safe_urls_remove_intro" = "Dieses Skript wird nur ATTACK Simulator URLs aus der Advanced-Delivery-Liste entfernen. Safe Links wird nicht geaendert. Eine Anmeldeaufforderung erscheint in Kuerze."
-        "safe_urls_check_intro" = "Dieses Skript wird ATTACK Simulator URLs in der Advanced-Delivery-Liste ueberpruefen. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "safe_urls_add_intro" = "Simulation URLs to allow werden fuer E-Mail-Simulationen nicht benoetigt, daher fuegt dieses Skript keine mehr hinzu. Es listet nur die ATTACK Simulator Eintraege auf, die fruehere Versionen hinzugefuegt haben. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "safe_urls_remove_intro" = "Dieses Skript wird die ATTACK Simulator Eintraege entfernen, die fruehere Versionen zur URL-Erlaubnisliste von Advanced Delivery (Simulation URLs) hinzugefuegt haben. Andere Eintraege und Safe-Links-Richtlinien werden nicht geaendert. Eine Anmeldeaufforderung erscheint in Kuerze."
+        "safe_urls_check_intro" = "Dieses Skript wird die ATTACK Simulator Eintraege auflisten, die fruehere Versionen zur URL-Erlaubnisliste von Advanced Delivery (Simulation URLs) hinzugefuegt haben. Eine Anmeldeaufforderung erscheint in Kuerze."
         "allowed_senders_add_intro" = "Dieses Skript wird die ATTACK Simulator Domains zur Standard-Antispam-Filterrichtlinie hinzufuegen. Eine Anmeldeaufforderung erscheint in Kuerze."
         "allowed_senders_remove_intro" = "Dieses Skript wird die ATTACK Simulator Domains aus der Standard-Antispam-Filterrichtlinie entfernen. Eine Anmeldeaufforderung erscheint in Kuerze."
         "allowed_senders_check_intro" = "Dieses Skript wird die ATTACK Simulator Domains in der Standard-Antispam-Filterrichtlinie ueberpruefen. Eine Anmeldeaufforderung erscheint in Kuerze."
@@ -938,6 +963,17 @@ $script:Translations = @{
         "safe_senders_add_intro" = "Dieses Skript wird die ATTACK Simulator Domains zur Liste sicherer Absender fuer alle Postfaecher hinzufuegen. Eine Anmeldeaufforderung erscheint in Kuerze."
         "safe_senders_remove_intro" = "Dieses Skript wird die ATTACK Simulator Domains aus der Liste sicherer Absender fuer alle Postfaecher entfernen. Eine Anmeldeaufforderung erscheint in Kuerze."
         "safe_senders_check_intro" = "Dieses Skript wird ueberpruefen, ob die ATTACK Simulator Domains in der Liste sicherer Absender sind. Eine Anmeldeaufforderung erscheint in Kuerze."
+
+        # Registry v4 (2026-11-27): Simulation URLs cleanup, transport rule IPs
+        "safe_urls_not_needed" = "Simulation URLs to allow werden fuer E-Mail-Simulationen nicht benoetigt: Microsoft laesst deren Links automatisch zu. Es wurde nichts hinzugefuegt."
+        "safe_urls_none_found" = "Keine ATTACK Simulator Eintraege in der Liste Simulation URLs. Nichts zu entfernen."
+        "safe_urls_leftovers" = "Fruehere Versionen dieser Skripte haben diese Simulation URLs hinzugefuegt. Sie werden nicht benoetigt; entfernen Sie sie mit _safe-urls-remove.ps1:"
+        "safe_urls_cleanup_label" = " - Simulation URLs: Die ATTACK Simulator Eintraege entfernen, die fruehere Versionen hinzugefuegt haben (fuer E-Mail-Simulationen nicht benoetigt)"
+        "transport_rule_updated" = "Die Transportregel '{0}' enthaelt jetzt unsere aktuellen Sende-IPs."
+        "transport_rule_ips_ok" = "Die Transportregel '{0}' enthaelt alle unsere aktuellen Sende-IPs."
+        "transport_rule_missing_ips" = "In der Transportregel '{0}' fehlen diese Sende-IPs (fuehren Sie _transport-rule-add.ps1 aus):"
+        "transport_rule_extra_ips" = "Die Transportregel '{0}' enthaelt IPs, von denen wir nicht mehr senden (fuehren Sie _transport-rule-add.ps1 aus, um sie zu aktualisieren):"
+        "invalid_ip" = "Ungueltige IP-Adresse oder ungueltiger Bereich: {0}"
 
         # Language selection
         "select_language" = "Select language / Seleccione idioma / Selectati limba / Epilogi glossa / Choisissez la langue / Sprache waehlen:"
