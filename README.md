@@ -101,12 +101,15 @@ Every component has matching add, check, and remove commands.
 
 ## Usage
 
-Clone the repository and enter its directory:
+Download the latest release and enter its folder:
 
-```bash
-git clone https://github.com/ATTACKSimulator/office-scripts.git
+```powershell
+Invoke-WebRequest https://github.com/ATTACKSimulator/office-scripts/releases/latest/download/office-scripts.zip -OutFile office-scripts.zip
+Expand-Archive office-scripts.zip -DestinationPath .
 cd office-scripts
 ```
+
+Every release, with what it changed, is listed on the [releases page](https://github.com/ATTACKSimulator/office-scripts/releases). The `main` branch can be ahead of the latest release: run a release unless ATTACK Simulator support asks otherwise.
 
 Run the complete configuration:
 
