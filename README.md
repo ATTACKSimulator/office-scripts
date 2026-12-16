@@ -182,9 +182,12 @@ The repository includes local tests that mock Microsoft 365 cmdlets and do not c
 
 ```powershell
 pwsh -NoProfile -File tests/allowed-senders.tests.ps1
+pwsh -NoProfile -File tests/custom.tests.ps1
 pwsh -NoProfile -File tests/data.tests.ps1
 pwsh -NoProfile -File tests/defender.tests.ps1
 pwsh -NoProfile -File tests/download.tests.ps1
+pwsh -NoProfile -File tests/license.tests.ps1
+pwsh -NoProfile -File tests/review.tests.ps1
 pwsh -NoProfile -File tests/safe-senders.tests.ps1
 pwsh -NoProfile -File tests/safe-urls.tests.ps1
 pwsh -NoProfile -File tests/transport-rule.tests.ps1
@@ -194,11 +197,13 @@ Contributions should preserve existing customer configuration, avoid broad polic
 
 ## Changes
 
-### 2026-12-16
+### 2026-12-17
 
+- **License**: the scripts are proprietary software of ATTACK Simulator S.R.L., licensed only for use with ATTACK Simulator (see [LICENSE](LICENSE)). Earlier versions were described as MIT licensed.
+- **Custom domains** are accepted again in `whitelist.ps1` and the allowed senders commands. A validator with the same name, PowerShell names being case-insensitive, made every custom domain be asked for again.
 - **Advanced Delivery** creates the `PhishSimOverridePolicy` policy when the tenant has none. On a new tenant the rule could not be created without it.
 - **Mailbox safe senders** are sent to every mailbox. Exchange Online returns 1000 mailboxes unless asked for all, so in larger tenants the mailboxes after the first 1000 were skipped.
-- **Allowed senders and safe senders** list only the sender domains. Landing page domains send no mail: listed there, they let any message that claimed to come from one skip the tenant's spam filter. The scripts remove the ones earlier versions added: the current ATTACK Simulator landing page domains that are not also sender domains, and the retired hosts `s3-eu-west-1.amazonaws.com` and `guardme.site`. Custom domains you type are never removed. `_allowed-senders-add.ps1` and `_safe-senders-add.ps1` no longer ask for landing page domains.
+- **Allowed senders and safe senders** list only the sender domains. Landing page domains send no mail: listed there, they let any message that claimed to come from one skip the tenant's spam filter. The scripts remove the ones earlier versions added: the current ATTACK Simulator landing page domains and the retired hosts `s3-eu-west-1.amazonaws.com` and `guardme.site`. A sender domain is never removed: neither one being added nor an ATTACK Simulator sender domain (`securityawareness.pro` is both), even when custom sender domains are added. Custom domains you type are never removed. `_allowed-senders-add.ps1` and `_safe-senders-add.ps1` no longer ask for landing page domains.
 
 ### 2026-11-27
 
@@ -208,7 +213,7 @@ Contributions should preserve existing customer configuration, avoid broad polic
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+These scripts are proprietary software of ATTACK Simulator S.R.L. Customers and partners of ATTACK Simulator may run them, unmodified, to configure a Microsoft 365 tenant for ATTACK Simulator. Copying, modifying, redistributing or using them with any other product is not permitted. See [LICENSE](LICENSE).
 
 ## Contact
 

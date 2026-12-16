@@ -1,0 +1,75 @@
+ATTACK Simulator Office Scripts License
+
+Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+
+These scripts are proprietary software of ATTACK Simulator S.R.L.
+("ATTACK Simulator"). Their source code is published so that administrators
+can see exactly what the scripts change in a Microsoft 365 tenant before they
+run them. Publishing the source code grants no rights other than those stated
+in this license.
+
+1. Permitted use
+
+   ATTACK Simulator grants you a limited, non-exclusive, non-transferable,
+   non-sublicensable and revocable license to download and run the scripts,
+   without modification, only to configure a Microsoft 365 tenant you
+   administer to receive ATTACK Simulator simulations, where you are:
+
+   a) a customer of ATTACK Simulator, configuring your own tenant; or
+   b) a partner or reseller of ATTACK Simulator, configuring the tenant of a
+      client of yours that uses ATTACK Simulator.
+
+   You may also run the remove commands (_*-remove.ps1) to undo the changes
+   the scripts made to a tenant you administer, including after you, or the
+   client whose tenant it is, stop using ATTACK Simulator.
+
+   The copies that running the scripts requires, such as downloading or
+   cloning this repository, are permitted.
+
+2. Restrictions
+
+   Except as section 1 expressly permits, you may not, in whole or in part:
+
+   a) copy, modify, adapt or translate the scripts, or create works derived
+      from them;
+   b) publish, distribute, sublicense, sell, lease or otherwise make the
+      scripts available to anyone else;
+   c) use the scripts, or any part of them, with any product or service other
+      than ATTACK Simulator, or to develop, support or market a product or
+      service that competes with ATTACK Simulator;
+   d) remove or change this license or any copyright notice in the scripts.
+
+3. Ownership
+
+   The scripts are and remain the property of ATTACK Simulator. All rights not
+   expressly granted in this license are reserved.
+
+4. No warranty
+
+   THE SCRIPTS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NON-INFRINGEMENT. YOU RUN THEM AT YOUR
+   OWN RISK AND ARE RESPONSIBLE FOR REVIEWING THE CHANGES THEY MAKE TO A
+   TENANT BEFORE YOU CONFIRM THEM.
+
+5. Limitation of liability
+
+   TO THE EXTENT PERMITTED BY LAW, ATTACK SIMULATOR SHALL NOT BE LIABLE FOR
+   ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SCRIPTS
+   OR THEIR USE.
+
+6. Termination
+
+   This license ends automatically if you breach it, or when you are no longer
+   a customer, partner or reseller of ATTACK Simulator. You must then stop
+   using the scripts and delete every copy you hold, except that you may first
+   run the remove commands, as section 1 permits.
+
+7. Other agreements and governing law
+
+   A written agreement between you and ATTACK Simulator that covers the
+   scripts prevails over this license. This license is governed by the laws
+   of Romania.
+
+For any use this license does not permit, write to support@attacksimulator.com.

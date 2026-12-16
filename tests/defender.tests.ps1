@@ -1,4 +1,9 @@
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
 $ErrorActionPreference = "Stop"
+# an administrator's profile may turn strict mode on: the scripts must run under it
+Set-StrictMode -Version Latest
 
 function assertTrue {
     param([bool]$condition, [string]$message)

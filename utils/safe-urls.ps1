@@ -1,3 +1,6 @@
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
 # Simulation URLs to allow (Tenant Allow/Block List, URL entries with subtype
 # AdvancedDelivery) are not needed for email simulations: Microsoft allows the
 # links of an email simulation that Advanced Delivery recognises, at delivery
@@ -50,7 +53,8 @@ function removeSafeUrls {
         [string[]]$urls
     )
 
-    $found = findSafeUrls -urls $urls
+    # @() keeps it a list when nothing or one entry is found (Set-StrictMode)
+    $found = @(findSafeUrls -urls $urls)
     if ($found.Count -eq 0) {
         Write-Host (t "safe_urls_none_found") -ForegroundColor green
         return
@@ -66,7 +70,8 @@ function checkSafeUrls {
         [string[]]$urls
     )
 
-    $found = findSafeUrls -urls $urls
+    # @() keeps it a list when nothing or one entry is found (Set-StrictMode)
+    $found = @(findSafeUrls -urls $urls)
     if ($found.Count -eq 0) {
         Write-Host (t "safe_urls_none_found") -ForegroundColor green
         return

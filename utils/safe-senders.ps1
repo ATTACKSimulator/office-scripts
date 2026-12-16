@@ -1,3 +1,6 @@
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
 function Add-AtPrefix {
     param(
         [string[]]$domains
@@ -15,6 +18,10 @@ function Add-AtPrefix {
     return $domains
 }
 
+# Adds the sender domains to the Safe Senders list of every mailbox, so
+# Outlook trusts their mail and loads its images: the open of a simulation is
+# counted when its tracking image loads. Takes out $retire, the domains
+# earlier versions added that must not stay, in the same change.
 function addSafeSenders {
     param(
         [Parameter(Mandatory=$true)]
@@ -34,6 +41,8 @@ function addSafeSenders {
         }
     }
 
+    # each domain is listed as "domain" and as "*@domain", the two forms
+    # earlier versions added; the retired ones are removed in both forms
     $domains = $domains + (Add-AtPrefix -domains $domains)
     $change = @{ Add = $domains }
     if ($retire.Count -gt 0) {
@@ -44,6 +53,8 @@ function addSafeSenders {
         # Exchange Online returns the first 1000 mailboxes unless told otherwise
         $mailboxes = Get-Mailbox -ResultSize Unlimited -ErrorAction Stop
         foreach ($mailbox in $mailboxes) {
+            # one mailbox that cannot be changed is reported and skipped; the
+            # others are still configured
             try {
                 Set-MailboxJunkEmailConfiguration -Identity $mailbox.Identity -TrustedSendersAndDomains $change -ErrorAction Stop
                 Write-Host (t "domains_added_safe_senders" @($mailbox.Identity, ($domains -join ', '))) -ForegroundColor green

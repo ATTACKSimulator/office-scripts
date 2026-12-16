@@ -1,3 +1,6 @@
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
 . "$PSScriptRoot/custom.ps1"
 . "$PSScriptRoot/download.ps1"
 
@@ -53,16 +56,17 @@ function landingDomains {
 # Landing page domains are where the links lead, never who sends. Earlier
 # versions made them allowed senders and mailbox safe senders, so any message
 # claiming to come from one skipped the tenant's spam filter. ATTACK
-# Simulator's own (the downloaded list and the retired hosts) that are not
-# also sender domains are taken back out; a domain the customer typed is never
-# touched.
+# Simulator's own (the downloaded list and the retired hosts) are taken back
+# out, except a sender domain: one being added ($emailDomains, typed or not)
+# or one of ATTACK Simulator's, which stays even when custom ones are added
+# (securityawareness.pro is both). A domain the customer typed is never
+# removed.
 function retiredSenderDomains {
     param(
-        [string[]]$emailDomains,
-        [string[]]$downloadedLandingDomains
+        [string[]]$emailDomains
     )
 
-    $senders = normalizedDomains -domains $emailDomains
-    return @(normalizedDomains -domains (@($downloadedLandingDomains) + $script:RetiredLandingHosts) |
+    $senders = normalizedDomains -domains (@($emailDomains) + (downloadEmailDomains))
+    return @(normalizedDomains -domains (@(downloadLandingDomains) + $script:RetiredLandingHosts) |
         Where-Object { $_ -notin $senders })
 }

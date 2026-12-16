@@ -1,3 +1,6 @@
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
 $scriptPath = Split-Path -Parent $MyInvocation.MyCommand.Path
 . "$scriptPath/utils/i18n.ps1"
 . "$scriptPath/utils/prompt.ps1"
@@ -21,7 +24,7 @@ $landingDomains = landingDomains
 
 # Only sender domains are allowed and safe senders; the ATTACK Simulator
 # landing page domains earlier versions added there are taken back out
-$retiredSenders = retiredSenderDomains -emailDomains $emailDomains -downloadedLandingDomains (downloadLandingDomains)
+$retiredSenders = retiredSenderDomains -emailDomains $emailDomains
 
 review -emailDomains $emailDomains -retiredSenders $retiredSenders -ips $ips
 
@@ -32,7 +35,8 @@ try {
     addTransportRule -ips $ips
     addSafeSenders -domains $emailDomains -retire $retiredSenders
     # Simulation URLs are not needed: take out what an earlier version added
-    removeSafeUrls -urls $landingDomains
+    # for ATTACK Simulator's landing page domains (never for ones typed here)
+    removeSafeUrls -urls (downloadLandingDomains)
     addDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains
 
     Write-Host (t "done_wait") -ForegroundColor green

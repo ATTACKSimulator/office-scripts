@@ -1,3 +1,6 @@
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
 function prompt {
     param(
         [string]$message

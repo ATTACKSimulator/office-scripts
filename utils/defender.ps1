@@ -1,3 +1,6 @@
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
 function addIpsToConnectionFilterPolicy {
     param (
         [Parameter(Mandatory=$true)]
@@ -126,18 +129,21 @@ function addAdvancedDeliverySettings {
         $ipsToAdd, $ipsToRemove = checkSimulationData -existing $existingSimulation.SenderIpRanges -expected $ips
         $domainsToAdd, $domainsToRemove = checkSimulationData -existing $existingSimulation.Domains -expected $SimulationSenderDomains
 
-        if ($ipsToAdd.Count -eq 0 -and $ipsToRemove.Count -eq 0 -and $domainsToAdd.Count -eq 0 -and $domainsToRemove.Count -eq 0) {
+        # each difference is $null, one value or a list: @() counts all three,
+        # also under Set-StrictMode; the values given to Exchange stay as they are
+        if (@($ipsToAdd).Count -eq 0 -and @($ipsToRemove).Count -eq 0 -and @($domainsToAdd).Count -eq 0 -and @($domainsToRemove).Count -eq 0) {
             Write-Host (t "no_changes_detected") -ForegroundColor green
             return
         }
 
         Set-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity -AddSenderIpRanges $ipsToAdd -RemoveSenderIpRanges $ipsToRemove -AddDomains $domainsToAdd -RemoveDomains $domainsToRemove
-        Write-Host (t "added_ips_domains" @($ipsToAdd.Count, $domainsToAdd.Count)) -ForegroundColor green
-        Write-Host (t "removed_ips_domains" @($ipsToRemove.Count, $domainsToRemove.Count)) -ForegroundColor green
+        Write-Host (t "added_ips_domains" @(@($ipsToAdd).Count, @($domainsToAdd).Count)) -ForegroundColor green
+        Write-Host (t "removed_ips_domains" @(@($ipsToRemove).Count, @($domainsToRemove).Count)) -ForegroundColor green
         Write-Host (t "updated_phishing_simulation") -ForegroundColor green
     } else {
         Write-Host (t "no_simulation_found") -ForegroundColor yellow
 
+        # the rule lives in the policy: on a new tenant, create the policy first
         ensurePhishSimOverridePolicy
         New-ExoPhishSimOverrideRule -Policy PhishSimOverridePolicy -SenderIpRanges $ips -Domains $SimulationSenderDomains -ErrorAction Stop
 

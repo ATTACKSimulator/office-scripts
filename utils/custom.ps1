@@ -1,4 +1,10 @@
-function validateDomains {
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
+# Named apart from ValidateDomains (utils/allowed-senders.ps1): PowerShell
+# names are case-insensitive, and whitelist.ps1 loads both, so the same name
+# made the later one, which returns nothing, refuse every custom domain.
+function customDomainsValid {
     param(
         [string[]]$domains
     )
@@ -31,7 +37,7 @@ function customDomains {
 
 
     # Validate the domains
-    if (validateDomains -domains $response) {
+    if (customDomainsValid -domains $response) {
         Write-Host (t "custom_domains_added") -ForegroundColor Green
     } else {
         Write-Host (t "please_try_again") -ForegroundColor Red

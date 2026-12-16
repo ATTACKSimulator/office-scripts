@@ -1,3 +1,6 @@
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
 # Language selection and translations
 $script:CurrentLanguage = "en"
 
@@ -15,6 +18,7 @@ $script:Translations = @{
         # Download
         "data_downloaded" = "Data downloaded successfully."
         "download_failed" = "Failed to download data from {0}. Error: {1}"
+        "download_empty" = "The downloaded list is empty."
         "downloading_domains" = "Downloading the list of domains from ATTACK Simulator..."
         "downloading_ips" = "Downloading the list of IP addresses from ATTACK Simulator..."
         "downloading_landing_domains" = "Downloading the list of landing page domains from ATTACK Simulator..."
@@ -180,6 +184,7 @@ $script:Translations = @{
         # Download
         "data_downloaded" = "Datos descargados exitosamente."
         "download_failed" = "Error al descargar datos de {0}. Error: {1}"
+        "download_empty" = "La lista descargada esta vacia."
         "downloading_domains" = "Descargando la lista de dominios de ATTACK Simulator..."
         "downloading_ips" = "Descargando la lista de direcciones IP de ATTACK Simulator..."
         "downloading_landing_domains" = "Descargando la lista de dominios de paginas de destino de ATTACK Simulator..."
@@ -345,6 +350,7 @@ $script:Translations = @{
         # Download
         "data_downloaded" = "Datele au fost descarcate cu succes."
         "download_failed" = "Eroare la descarcarea datelor de la {0}. Eroare: {1}"
+        "download_empty" = "Lista descarcata este goala."
         "downloading_domains" = "Se descarca lista de domenii de la ATTACK Simulator..."
         "downloading_ips" = "Se descarca lista de adrese IP de la ATTACK Simulator..."
         "downloading_landing_domains" = "Se descarca lista de domenii pentru pagini de destinatie de la ATTACK Simulator..."
@@ -510,6 +516,7 @@ $script:Translations = @{
         # Download
         "data_downloaded" = "Ta dedomena katevikan me epitychia."
         "download_failed" = "Apotychian i lipsi dedomenon apo {0}. Sfalma: {1}"
+        "download_empty" = "I lista pou lifthike einai keni."
         "downloading_domains" = "Lipsi listas domains apo to ATTACK Simulator..."
         "downloading_ips" = "Lipsi listas diefthynseon IP apo to ATTACK Simulator..."
         "downloading_landing_domains" = "Lipsi listas domains selidon proorismou apo to ATTACK Simulator..."
@@ -675,6 +682,7 @@ $script:Translations = @{
         # Download
         "data_downloaded" = "Donnees telechargees avec succes."
         "download_failed" = "Echec du telechargement des donnees depuis {0}. Erreur: {1}"
+        "download_empty" = "La liste telechargee est vide."
         "downloading_domains" = "Telechargement de la liste des domaines depuis ATTACK Simulator..."
         "downloading_ips" = "Telechargement de la liste des adresses IP depuis ATTACK Simulator..."
         "downloading_landing_domains" = "Telechargement de la liste des domaines de pages de destination depuis ATTACK Simulator..."
@@ -840,6 +848,7 @@ $script:Translations = @{
         # Download
         "data_downloaded" = "Daten erfolgreich heruntergeladen."
         "download_failed" = "Fehler beim Herunterladen der Daten von {0}. Fehler: {1}"
+        "download_empty" = "Die heruntergeladene Liste ist leer."
         "downloading_domains" = "Liste der Domains von ATTACK Simulator wird heruntergeladen..."
         "downloading_ips" = "Liste der IP-Adressen von ATTACK Simulator wird heruntergeladen..."
         "downloading_landing_domains" = "Liste der Landingpage-Domains von ATTACK Simulator wird heruntergeladen..."

@@ -1,4 +1,9 @@
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
 $ErrorActionPreference = "Stop"
+# an administrator's profile may turn strict mode on: the scripts must run under it
+Set-StrictMode -Version Latest
 
 function assertTrue {
     param([bool]$condition, [string]$message)
@@ -76,16 +81,28 @@ assertTrue ((t "custom_landing_domains_prompt").Contains("pagini de destinatie")
 # Landing page domains are where links lead, never who sends: earlier versions
 # made them allowed senders and safe senders, and those that are not also
 # sender domains are taken back out
-$retired = @(retiredSenderDomains -emailDomains @("send.example", "Both.example") -downloadedLandingDomains @("landing.example", " both.example ", "LANDING.example"))
-assertTrue (($retired -join ",") -eq "landing.example,s3-eu-west-1.amazonaws.com,guardme.site") "landing page domains that are not sender domains are retired, trimmed, lower case and once, with the retired hosts"
-$retired = @(retiredSenderDomains -emailDomains @("guardme.site") -downloadedLandingDomains @())
-assertTrue (($retired -join ",") -eq "s3-eu-west-1.amazonaws.com") "a sender domain is never retired, a retired host included"
+function downloadEmailDomains { return @("Default-Send.example") }
+function downloadLandingDomains { return @("landing.example", " both.example ", "LANDING.example", "default-send.example") }
+$retired = @(retiredSenderDomains -emailDomains @("custom-send.example", "Both.example"))
+assertTrue (($retired -join ",") -eq "landing.example,s3-eu-west-1.amazonaws.com,guardme.site") "ATTACK Simulator's landing page domains are retired, trimmed, lower case and once, with the retired hosts"
+assertTrue (-not ($retired -contains "both.example")) "a sender domain being added is never retired"
+assertTrue (-not ($retired -contains "default-send.example")) "an ATTACK Simulator sender domain stays a sender when custom ones are added"
+$retired = @(retiredSenderDomains -emailDomains @("guardme.site"))
+assertTrue (-not ($retired -contains "guardme.site")) "a sender domain is never retired, a retired host included"
+function downloadLandingDomains { return @() }
+$retired = @(retiredSenderDomains -emailDomains @("custom-send.example"))
+assertTrue (($retired -join ",") -eq "s3-eu-west-1.amazonaws.com,guardme.site") "the retired hosts are retired even when the landing page list is empty"
 
 $whitelist = Get-Content -Raw "$PSScriptRoot/../whitelist.ps1"
 assertTrue (-not $whitelist.Contains('$emailDomains + $landingDomains')) "whitelist must not make landing page domains allowed or safe senders"
 assertTrue ($whitelist.Contains('addAllowedSenders -domains $emailDomains -retire $retiredSenders')) "whitelist must allow the sender domains and retire the landing page ones"
 assertTrue ($whitelist.Contains('addSafeSenders -domains $emailDomains -retire $retiredSenders')) "whitelist must make the sender domains safe and retire the landing page ones"
-$retireFromDownload = 'retiredSenderDomains -emailDomains $emailDomains -downloadedLandingDomains (downloadLandingDomains)'
+$retireFromDownload = 'retiredSenderDomains -emailDomains $emailDomains'
+assertTrue ($whitelist.Contains('removeSafeUrls -urls (downloadLandingDomains)')) "whitelist must clean up Simulation URLs only for ATTACK Simulator's landing page domains"
+foreach ($script in @("_allowed-senders-remove.ps1", "_safe-senders-remove.ps1")) {
+    $text = Get-Content -Raw "$PSScriptRoot/../$script"
+    assertTrue ($text.Contains('-domains (@($emailDomains) + @($landingDomains))')) "$script must join the two lists, not two single domain names"
+}
 assertTrue ($whitelist.Contains($retireFromDownload)) "whitelist must retire only ATTACK Simulator's landing page domains, never ones the customer typed"
 foreach ($script in @("_allowed-senders-add.ps1", "_safe-senders-add.ps1")) {
     $text = Get-Content -Raw "$PSScriptRoot/../$script"

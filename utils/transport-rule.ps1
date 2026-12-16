@@ -1,3 +1,6 @@
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
 # The rule matches our current sending IPs (downloaded from ATTACK Simulator),
 # never a message header: anyone can add a header to an email. It used to
 # default to a retired, shared SendGrid address, and an

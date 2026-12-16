@@ -1,3 +1,6 @@
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
 $script:DomainRegex = '^([a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$'
 
 function ValidateDomains {
@@ -13,6 +16,9 @@ function ValidateDomains {
     }
 }
 
+# Adds the sender domains to the "Allowed sender domains" of the default
+# inbound anti-spam policy, so mail from them skips spam filtering, and takes
+# out $retire, the domains earlier versions added that must not stay.
 function addAllowedSenders {
     param(
         [Parameter(Mandatory=$true)]
@@ -28,6 +34,8 @@ function addAllowedSenders {
 
     $defaultPolicy = Get-HostedContentFilterPolicy -Identity Default
     if ($defaultPolicy) {
+        # Add and Remove in one hashtable change only those entries; every
+        # other domain in the policy (the customer's own) stays as it is
         $change = @{ Add = $domains }
         if ($retire.Count -gt 0) {
             $change.Remove = $retire

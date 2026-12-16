@@ -1,3 +1,7 @@
+# Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
+# Use is subject to the LICENSE file of this repository.
+
+# Shows everything whitelist.ps1 is about to change, and asks to continue
 function review {
     param (
         [string[]]$emailDomains,
@@ -14,6 +18,8 @@ function review {
 
     Write-Host (t "transport_rule_label" @($ips.Length, ($ips -join ', '))) -ForegroundColor Blue
     Write-Host (t "safe_senders_label" @($emailDomains.Length, $senders)) -ForegroundColor Blue
+    # the landing page domains earlier versions added as senders, taken out
+    $retiredSenders = @($retiredSenders | Where-Object { $_ })
     if ($retiredSenders.Count -gt 0) {
         Write-Host (t "sender_cleanup_label" @($retiredSenders.Count, ($retiredSenders -join ', '))) -ForegroundColor Blue
     }
