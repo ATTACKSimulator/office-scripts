@@ -9,7 +9,7 @@ Select-Language
 prompt -message (t "allowed_senders_add_intro")
 
 $emailDomains = emailDomains
-$landingDomains = landingDomains
 
 connect
-addAllowedSenders -domains ($emailDomains + $landingDomains)
+$retiredSenders = retiredSenderDomains -emailDomains $emailDomains -downloadedLandingDomains (downloadLandingDomains)
+addAllowedSenders -domains $emailDomains -retire $retiredSenders

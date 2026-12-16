@@ -26,8 +26,13 @@ function downloadIps {
     return downloadData "https://app.attacksimulator.com/whitelist/ips"
 }
 
+# Downloaded once: whitelist.ps1 needs the list as the landing page domains
+# (unless custom ones are typed) and as the domains to retire from the senders
 function downloadLandingDomains {
-    Write-Host (t "downloading_landing_domains")
-    return downloadData "https://app.attacksimulator.com/whitelist/landing-domains"
+    if ($null -eq $script:DownloadedLandingDomains) {
+        Write-Host (t "downloading_landing_domains")
+        $script:DownloadedLandingDomains = @(downloadData "https://app.attacksimulator.com/whitelist/landing-domains")
+    }
+    return $script:DownloadedLandingDomains
 }
 

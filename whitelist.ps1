@@ -19,16 +19,18 @@ $ips = downloadIps
 $emailDomains = emailDomains
 $landingDomains = landingDomains
 
-review -emailDomains $emailDomains -landingDomains $landingDomains -ips $ips
+# Only sender domains are allowed and safe senders; the ATTACK Simulator
+# landing page domains earlier versions added there are taken back out
+$retiredSenders = retiredSenderDomains -emailDomains $emailDomains -downloadedLandingDomains (downloadLandingDomains)
+
+review -emailDomains $emailDomains -retiredSenders $retiredSenders -ips $ips
 
 connect
 
-$allDomains = $emailDomains + $landingDomains | Select-Object -Unique
-
 try {
-    addAllowedSenders -domains $allDomains
+    addAllowedSenders -domains $emailDomains -retire $retiredSenders
     addTransportRule -ips $ips
-    addSafeSenders -domains $allDomains
+    addSafeSenders -domains $emailDomains -retire $retiredSenders
     # Simulation URLs are not needed: take out what an earlier version added
     removeSafeUrls -urls $landingDomains
     addDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains

@@ -40,6 +40,7 @@ function Remove-TenantAllowBlockListItems {
     $script:ExistingUrls = @($script:ExistingUrls | Where-Object { $_ -ne $Entries })
 }
 
+. "$PSScriptRoot/../utils/data.ps1"
 . "$PSScriptRoot/../utils/safe-urls.ps1"
 
 # Simulation URLs are not needed for email simulations: nothing is added

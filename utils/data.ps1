@@ -1,5 +1,24 @@
-. "./utils/custom.ps1"
-. "./utils/download.ps1"
+. "$PSScriptRoot/custom.ps1"
+. "$PSScriptRoot/download.ps1"
+
+# Hosts earlier versions downloaded as landing page domains that are no longer
+# in the list. What those versions added for them is still cleaned up.
+$script:RetiredLandingHosts = @(
+    "s3-eu-west-1.amazonaws.com",
+    "guardme.site"
+)
+
+# Domains trimmed, lower case and each once
+function normalizedDomains {
+    param(
+        [string[]]$domains
+    )
+
+    return @($domains |
+        ForEach-Object { "$_".Trim().ToLowerInvariant() } |
+        Where-Object { $_ } |
+        Select-Object -Unique)
+}
 
 function emailDomains {
     # Prompt the user if they want to add custom email domains or use the default list
@@ -12,7 +31,8 @@ function emailDomains {
         $emailDomains = downloadEmailDomains
     }
 
-    return $emailDomains
+    # each domain once: Exchange is given the list as one Add
+    return normalizedDomains -domains $emailDomains
 }
 
 function landingDomains {
@@ -28,4 +48,21 @@ function landingDomains {
     }
 
     return $landingDomains
+}
+
+# Landing page domains are where the links lead, never who sends. Earlier
+# versions made them allowed senders and mailbox safe senders, so any message
+# claiming to come from one skipped the tenant's spam filter. ATTACK
+# Simulator's own (the downloaded list and the retired hosts) that are not
+# also sender domains are taken back out; a domain the customer typed is never
+# touched.
+function retiredSenderDomains {
+    param(
+        [string[]]$emailDomains,
+        [string[]]$downloadedLandingDomains
+    )
+
+    $senders = normalizedDomains -domains $emailDomains
+    return @(normalizedDomains -domains (@($downloadedLandingDomains) + $script:RetiredLandingHosts) |
+        Where-Object { $_ -notin $senders })
 }

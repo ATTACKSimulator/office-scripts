@@ -9,7 +9,6 @@ Select-Language
 prompt -message (t "allowed_senders_check_intro")
 
 $emailDomains = emailDomains
-$landingDomains = landingDomains
 
 connect
-checkAllowedSenders -domains ($emailDomains + $landingDomains)
+checkAllowedSenders -domains $emailDomains

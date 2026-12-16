@@ -19,23 +19,33 @@ function addSafeSenders {
     param(
         [Parameter(Mandatory=$true)]
         [ValidateNotNullOrEmpty()]
-        [string[]]$domains
+        [string[]]$domains,
+        # domains an earlier version made safe senders that must not stay (retiredSenderDomains)
+        [string[]]$retire = @()
     )
 
+    # a function that found nothing to retire hands over $null, not @()
+    $retire = @($retire | Where-Object { $_ })
+
     # Validate domain format (before adding @ prefix)
-    foreach ($domain in $domains) {
+    foreach ($domain in $domains + $retire) {
         if ($domain -notmatch '^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$') {
             throw (t "invalid_domain" $domain)
         }
     }
 
     $domains = $domains + (Add-AtPrefix -domains $domains)
+    $change = @{ Add = $domains }
+    if ($retire.Count -gt 0) {
+        $change.Remove = $retire + (Add-AtPrefix -domains $retire)
+    }
 
     try {
-        $mailboxes = Get-Mailbox -ErrorAction Stop
+        # Exchange Online returns the first 1000 mailboxes unless told otherwise
+        $mailboxes = Get-Mailbox -ResultSize Unlimited -ErrorAction Stop
         foreach ($mailbox in $mailboxes) {
             try {
-                Set-MailboxJunkEmailConfiguration -Identity $mailbox.Identity -TrustedSendersAndDomains @{Add = $domains } -ErrorAction Stop
+                Set-MailboxJunkEmailConfiguration -Identity $mailbox.Identity -TrustedSendersAndDomains $change -ErrorAction Stop
                 Write-Host (t "domains_added_safe_senders" @($mailbox.Identity, ($domains -join ', '))) -ForegroundColor green
             }
             catch {
@@ -85,7 +95,7 @@ function removeSafeSenders {
     $domains = $domains + (Add-AtPrefix -domains $domains)
 
     try {
-        $mailboxes = Get-Mailbox -ErrorAction Stop
+        $mailboxes = Get-Mailbox -ResultSize Unlimited -ErrorAction Stop
         foreach ($mailbox in $mailboxes) {
             try {
                 Set-MailboxJunkEmailConfiguration -Identity $mailbox.Identity -TrustedSendersAndDomains @{Remove = $domains } -ErrorAction Stop

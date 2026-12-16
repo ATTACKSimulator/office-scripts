@@ -94,6 +94,19 @@ function getSimulationSenderDomains {
     return @($domains | Select-Object -Unique)
 }
 
+# Advanced Delivery keeps its rule in a policy of its own, which Microsoft names
+# PhishSimOverridePolicy whatever -Name says. A tenant where nobody set up Advanced
+# Delivery in the portal has neither, and the rule cannot be created without
+# the policy (learn.microsoft.com, Advanced delivery: New-PhishSimOverridePolicy
+# first, then New-ExoPhishSimOverrideRule).
+function ensurePhishSimOverridePolicy {
+    if (Get-PhishSimOverridePolicy) {
+        return
+    }
+    New-PhishSimOverridePolicy -Name PhishSimOverridePolicy -ErrorAction Stop | Out-Null
+    Write-Host (t "created_phishing_simulation_policy") -ForegroundColor green
+}
+
 function addAdvancedDeliverySettings {
     param (
         [Parameter(Mandatory=$true)]
@@ -125,8 +138,8 @@ function addAdvancedDeliverySettings {
     } else {
         Write-Host (t "no_simulation_found") -ForegroundColor yellow
 
-        # Add the new simulation configuration
-        New-ExoPhishSimOverrideRule -Policy PhishSimOverridePolicy -SenderIpRanges $ips -Domains $SimulationSenderDomains
+        ensurePhishSimOverridePolicy
+        New-ExoPhishSimOverrideRule -Policy PhishSimOverridePolicy -SenderIpRanges $ips -Domains $SimulationSenderDomains -ErrorAction Stop
 
         Write-Host (t "added_phishing_simulation") -ForegroundColor green
     }

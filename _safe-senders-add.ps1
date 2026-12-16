@@ -10,6 +10,6 @@ prompt -message (t "safe_senders_add_intro")
 connect
 
 $emailDomains = emailDomains
-$landingDomains = landingDomains
 
-addSafeSenders -domains ($emailDomains + $landingDomains)
+$retiredSenders = retiredSenderDomains -emailDomains $emailDomains -downloadedLandingDomains (downloadLandingDomains)
+addSafeSenders -domains $emailDomains -retire $retiredSenders

@@ -42,12 +42,12 @@ Closing that PowerShell window restores the previous execution-policy behavior.
 
 The full `whitelist.ps1` workflow configures:
 
-1. **Allowed senders** — adds ATTACK Simulator domains to the default inbound anti-spam policy.
+1. **Allowed senders** — adds the ATTACK Simulator sender domains to the default inbound anti-spam policy, and removes the landing page domains earlier versions added there.
 2. **Transport rule** — creates the ATTACK Simulator mail-flow rule for the current sending IPs (SCL -1), or updates an existing rule whose IPs are out of date. It matches sending IPs only, never a message header.
-3. **Mailbox safe senders** — adds the domains to mailbox safe-sender lists.
+3. **Mailbox safe senders** — adds the sender domains to the safe-sender list of every mailbox, and removes the landing page domains earlier versions added there.
 4. **Simulation URLs cleanup** — removes the ATTACK Simulator entries that earlier versions added to the Tenant Allow/Block List (`AdvancedDelivery` URLs). Nothing is added there any more.
 5. **Connection Filter** — adds the current ATTACK Simulator sending IPs to the default IP allow list.
-6. **Advanced Delivery** — creates or updates the third-party phishing simulation rule with the current sending IPs and, as domains, each sender domain and `ats.<sender domain>`.
+6. **Advanced Delivery** — creates or updates the third-party phishing simulation rule with the current sending IPs and, as domains, each sender domain and `ats.<sender domain>`. On a tenant where Advanced Delivery was never set up, it first creates the policy the rule belongs to (`PhishSimOverridePolicy`).
 
 Before applying changes, the script displays the IPs, domains, URLs, and policies it plans to update.
 
@@ -181,8 +181,11 @@ Microsoft 365 configuration changes can take several minutes to propagate. Use t
 The repository includes local tests that mock Microsoft 365 cmdlets and do not connect to a tenant:
 
 ```powershell
+pwsh -NoProfile -File tests/allowed-senders.tests.ps1
 pwsh -NoProfile -File tests/data.tests.ps1
 pwsh -NoProfile -File tests/defender.tests.ps1
+pwsh -NoProfile -File tests/download.tests.ps1
+pwsh -NoProfile -File tests/safe-senders.tests.ps1
 pwsh -NoProfile -File tests/safe-urls.tests.ps1
 pwsh -NoProfile -File tests/transport-rule.tests.ps1
 ```
@@ -190,6 +193,12 @@ pwsh -NoProfile -File tests/transport-rule.tests.ps1
 Contributions should preserve existing customer configuration, avoid broad policy replacement, and include regression coverage for every changed operation.
 
 ## Changes
+
+### 2026-12-16
+
+- **Advanced Delivery** creates the `PhishSimOverridePolicy` policy when the tenant has none. On a new tenant the rule could not be created without it.
+- **Mailbox safe senders** are sent to every mailbox. Exchange Online returns 1000 mailboxes unless asked for all, so in larger tenants the mailboxes after the first 1000 were skipped.
+- **Allowed senders and safe senders** list only the sender domains. Landing page domains send no mail: listed there, they let any message that claimed to come from one skip the tenant's spam filter. The scripts remove the ones earlier versions added: the current ATTACK Simulator landing page domains that are not also sender domains, and the retired hosts `s3-eu-west-1.amazonaws.com` and `guardme.site`. Custom domains you type are never removed. `_allowed-senders-add.ps1` and `_safe-senders-add.ps1` no longer ask for landing page domains.
 
 ### 2026-11-27
 

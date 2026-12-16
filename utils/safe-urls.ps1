@@ -5,13 +5,9 @@
 # (learn.microsoft.com, Advanced delivery, 2026-08-12). Earlier versions of
 # these scripts added every landing page domain there, s3-eu-west-1.amazonaws.com
 # included, which exempted every page hosted on S3 in Ireland. The scripts now
-# add nothing: they find the entries earlier versions added and remove them.
-
-# Hosts earlier versions added that are no longer in the downloaded list.
-$script:LegacySafeUrlHosts = @(
-    "s3-eu-west-1.amazonaws.com",
-    "guardme.site"
-)
+# add nothing: they find the entries earlier versions added and remove them,
+# for the current landing page domains and the retired hosts
+# ($script:RetiredLandingHosts, utils/data.ps1).
 
 function safeUrlPatterns {
     param(
@@ -19,7 +15,7 @@ function safeUrlPatterns {
     )
 
     $patterns = @()
-    foreach ($url in @($urls) + $script:LegacySafeUrlHosts) {
+    foreach ($url in @($urls) + $script:RetiredLandingHosts) {
         $host_ = "$url".Trim().ToLowerInvariant()
         if (-not $host_) { continue }
         $patterns += "$host_/*"

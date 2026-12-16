@@ -17,15 +17,22 @@ function addAllowedSenders {
     param(
         [Parameter(Mandatory=$true)]
         [ValidateNotNullOrEmpty()]
-        [string[]]$domains
+        [string[]]$domains,
+        # domains an earlier version allowed that must not stay (retiredSenderDomains)
+        [string[]]$retire = @()
     )
 
-    ValidateDomains -domains $domains
+    # a function that found nothing to retire hands over $null, not @()
+    $retire = @($retire | Where-Object { $_ })
+    ValidateDomains -domains ($domains + $retire)
 
     $defaultPolicy = Get-HostedContentFilterPolicy -Identity Default
     if ($defaultPolicy) {
-        # Update the existing default policy
-        Set-HostedContentFilterPolicy -Identity $defaultPolicy.Identity -AllowedSenderDomains @{Add=$domains}
+        $change = @{ Add = $domains }
+        if ($retire.Count -gt 0) {
+            $change.Remove = $retire
+        }
+        Set-HostedContentFilterPolicy -Identity $defaultPolicy.Identity -AllowedSenderDomains $change -ErrorAction Stop
         Write-Host (t "updated_antispam_policy") -ForegroundColor green
     } else {
         throw (t "no_antispam_policy")
