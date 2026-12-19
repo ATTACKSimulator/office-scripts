@@ -21,7 +21,6 @@ prompt -message (t "whitelist_intro")
 
 $ips = downloadIps
 $emailDomains = emailDomains
-$landingDomains = landingDomains
 
 # Only sender domains are allowed and safe senders; the ATTACK Simulator
 # landing page domains earlier versions added there are taken back out
@@ -42,5 +41,5 @@ $null = invokeSteps -steps ([ordered]@{
     # Simulation URLs are not needed: take out what an earlier version added
     # for ATTACK Simulator's landing page domains (never for ones typed here)
     (t "step_safe_urls") = { removeSafeUrls -urls (downloadLandingDomains) }
-    (t "step_defender") = { addDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains -retire $retiredIps }
+    (t "step_defender") = { addDefender -ips $ips -emailDomains $emailDomains -retire $retiredIps }
 })

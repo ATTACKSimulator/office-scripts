@@ -45,9 +45,42 @@ function largestDomainBatch {
 # a function that returns no IP hands over $null, not an empty array
 function nothingToRetire { return @() }
 
+# test addresses from one range, "192.0.2.1" to "192.0.2.6" for 1..6
+function testIps {
+    param([string]$prefix, [int]$from, [int]$to)
+    return @($from..$to | ForEach-Object { "$prefix.$_" })
+}
+
+# Runs a command and keeps what it showed with Write-Host and the message it
+# failed with ($null when it did not fail). Write-Host writes to the
+# information stream: a value the command returns is not taken for a line
+# on the screen.
+function outcomeOf {
+    param([scriptblock]$command)
+    $shown = [System.Collections.Generic.List[string]]::new()
+    $failure = $null
+    try {
+        & $command 6>&1 | ForEach-Object {
+            if ($_ -is [System.Management.Automation.InformationRecord]) {
+                $shown.Add("$_")
+            }
+        }
+    } catch {
+        $failure = $_.Exception.Message
+    }
+    return [pscustomobject]@{ Shown = @($shown); Failure = $failure }
+}
+
+# the entries a message names after its key, "key a, b" giving a and b
+function namedIn {
+    param([string[]]$lines, [string]$key)
+    return @($lines | Where-Object { $_ -like "$key *" } | ForEach-Object { $_.Substring($key.Length + 1) -split ", " })
+}
+
 $script:ConnectionPolicy = $null
 $script:Simulation = $null
 $script:Policy = $null
+$script:Reads = @()
 
 # Exchange hands its lists back as its own value types (IP ranges, domain
 # names), which print as the address but are not equal to it as text:
@@ -89,10 +122,21 @@ function resetCalls {
     $script:SimulationRemoveCalls = @()
     $script:PolicyNewCalls = @()
     $script:Calls = @()
+    $script:Reads = @()
+}
+
+# A read Exchange cannot finish (a passing network error, an expired session)
+# may only report an error and return nothing, and the code would take the
+# tenant for one without the policy or the rule. Each read is recorded with
+# the ErrorAction it was given.
+function recordRead {
+    param([string]$command, $errorAction)
+    $script:Reads += [pscustomobject]@{ Command = $command; ErrorAction = $errorAction }
 }
 
 function Get-HostedConnectionFilterPolicy {
-    param($Identity)
+    param($Identity, $ErrorAction)
+    recordRead "Get-HostedConnectionFilterPolicy" $ErrorAction
     return $script:ConnectionPolicy
 }
 
@@ -107,7 +151,10 @@ function Set-HostedConnectionFilterPolicy {
     }
 }
 
+# A tenant without the rule gets nothing back, and no error
 function Get-ExoPhishSimOverrideRule {
+    param($ErrorAction)
+    recordRead "Get-ExoPhishSimOverrideRule" $ErrorAction
     return $script:Simulation
 }
 
@@ -178,8 +225,7 @@ useAllowList @("192.0.2.1")
 resetCalls
 addDefender `
     -ips @("192.0.2.1", "192.0.2.2") `
-    -emailDomains @("example.com") `
-    -landingDomains @("landing.example")
+    -emailDomains @("example.com")
 
 assertTrue ($script:ConnectionSetCalls.Count -eq 1) "add must update the default connection policy"
 $change = $script:ConnectionSetCalls[0].Change
@@ -308,6 +354,79 @@ addAdvancedDeliverySettings -emailDomains @("example.com") -ips @("192.0.2.1") -
 addAdvancedDeliverySettings -emailDomains @("example.com") -ips @("192.0.2.1") -retire (nothingToRetire)
 assertTrue ($script:SimulationSetCalls.Count -eq 0) "add must not touch a rule that has all of ours, whatever other vendors listed"
 
+# Microsoft refuses an 11th IP in the rule (measured on a test tenant,
+# 2026-12-19) and documents 50 domains at most. The rule is shared, so what it
+# would hold after our change counts, other vendors' entries included.
+# Exchange would refuse the change, or refuse a later batch of domains after
+# the first went in: nothing is written, and the step fails with the counts
+# an administrator needs to make room.
+assertTrue ((Test-Path variable:script:PhishSimMaxIps) -and $script:PhishSimMaxIps -eq 10) "the rule must be held to 10 IPs, Microsoft's limit"
+assertTrue ((Test-Path variable:script:PhishSimMaxDomains) -and $script:PhishSimMaxDomains -eq 50) "the rule must be held to 50 domains, Microsoft's limit"
+
+# 5 IPs of another vendor's, one of ours and our retired one. Our 6 IPs leave
+# 11: the retired IP comes out, a retired IP the rule does not list changes
+# nothing, and our IP already there counts once.
+$ourIps = testIps "192.0.2" 1 6
+useRule -ips (@(testIps "198.51.100" 1 5) + @("192.0.2.1", "203.0.113.9")) -domains @("send.example", "ats.send.example", "vendor.example")
+resetCalls
+$outcome = outcomeOf { addAdvancedDeliverySettings -emailDomains @("send.example") -ips $ourIps -retire @("203.0.113.9", "203.0.113.10") }
+assertTrue (($script:SimulationSetCalls.Count + $script:SimulationNewCalls.Count) -eq 0) "add must not change a rule it would leave with 11 IPs"
+assertTrue ("$($outcome.Failure)".StartsWith("advanced_delivery_full")) "add must fail the step with advanced_delivery_full when the rule would hold more than 10 IPs"
+assertTrue ($outcome.Failure -eq "advanced_delivery_full 10 | 50 | 11 | 3 | 5 | 1") "the message must give the limits (10 IPs, 50 domains), what the rule would hold (11 IPs, 3 domains) and what other vendors hold in it (5 IPs, 1 domain)"
+
+# one IP of another vendor's fewer: exactly 10 is within the limit
+useRule -ips (@(testIps "198.51.100" 1 4) + @("192.0.2.1", "203.0.113.9")) -domains @("send.example", "ats.send.example", "vendor.example")
+resetCalls
+$outcome = outcomeOf { addAdvancedDeliverySettings -emailDomains @("send.example") -ips $ourIps -retire @("203.0.113.9", "203.0.113.10") }
+assertTrue ($null -eq $outcome.Failure) "add must accept a change that leaves the rule with exactly 10 IPs"
+$update = @($script:SimulationSetCalls)
+assertTrue (($update.Count -eq 1) -and ((sortedText $update[0].AddSenderIpRanges) -eq (sortedText (testIps "192.0.2" 2 6))) -and ((sortedText $update[0].RemoveSenderIpRanges) -eq "203.0.113.9")) "a rule left with exactly 10 IPs must get our missing IPs and lose our retired one"
+
+# 23 domains of another vendor's and 2 of ours: our other 26 would make 51
+$vendorDomains = @(1..23 | ForEach-Object { "vendor$_.example" })
+$oursListed = @("sender1.example", "ats.sender1.example")
+useRule -ips @("198.51.100.9", "192.0.2.1") -domains ($vendorDomains + $oursListed)
+resetCalls
+$outcome = outcomeOf { addAdvancedDeliverySettings -emailDomains $senderDomains -ips @("192.0.2.1") }
+assertTrue (($script:SimulationSetCalls.Count + $script:SimulationNewCalls.Count) -eq 0) "add must not change a rule it would leave with 51 domains, not even with a first batch"
+assertTrue ("$($outcome.Failure)".StartsWith("advanced_delivery_full")) "add must fail the step with advanced_delivery_full when the rule would hold more than 50 domains"
+assertTrue ($outcome.Failure -eq "advanced_delivery_full 10 | 50 | 2 | 51 | 1 | 23") "the message must give the limits (10 IPs, 50 domains), what the rule would hold (2 IPs, 51 domains) and what other vendors hold in it (1 IP, 23 domains)"
+
+# one domain of another vendor's fewer: exactly 50 is within the limit
+useRule -ips @("198.51.100.9", "192.0.2.1") -domains (@($vendorDomains | Select-Object -First 22) + $oursListed)
+resetCalls
+$outcome = outcomeOf { addAdvancedDeliverySettings -emailDomains $senderDomains -ips @("192.0.2.1") }
+assertTrue ($null -eq $outcome.Failure) "add must accept a change that leaves the rule with exactly 50 domains"
+$sent = @($script:SimulationSetCalls | ForEach-Object { $_.AddDomains } | Where-Object { $_ })
+$missing = @($simulationDomains | Where-Object { $_ -notin $oursListed })
+assertTrue (($sent.Count -eq 26) -and ((sortedText $sent) -eq (sortedText $missing))) "a rule left with exactly 50 domains must get our 26 missing domains, once"
+assertTrue ((largestDomainBatch) -le 20) "a rule filled to 50 domains must still get at most 20 in one call"
+
+# A new rule holds only ours. Nothing is created for one that cannot be
+# written, not even the policy it would go in.
+$script:Simulation = $null
+$script:Policy = $null
+resetCalls
+$outcome = outcomeOf { addAdvancedDeliverySettings -emailDomains @("send.example") -ips (testIps "192.0.2" 1 11) }
+assertTrue (($script:Calls.Count + $script:SimulationSetCalls.Count) -eq 0) "add must not create a rule with 11 IPs, nor the policy for it"
+assertTrue ($outcome.Failure -eq "advanced_delivery_full 10 | 50 | 11 | 2 | 0 | 0") "a new rule with 11 of our IPs must fail with advanced_delivery_full and its counts, none of them another vendor's"
+
+$manySenders = @(1..26 | ForEach-Object { "sender$_.example" })
+$script:Simulation = $null
+$script:Policy = $null
+resetCalls
+$outcome = outcomeOf { addAdvancedDeliverySettings -emailDomains $manySenders -ips @("192.0.2.1") }
+assertTrue (($script:Calls.Count + $script:SimulationSetCalls.Count) -eq 0) "add must not create a rule with 52 domains, nor the policy for it"
+assertTrue ($outcome.Failure -eq "advanced_delivery_full 10 | 50 | 1 | 52 | 0 | 0") "a new rule with 52 of our domains must fail with advanced_delivery_full and its counts, none of them another vendor's"
+
+$script:Simulation = $null
+resetCalls
+$outcome = outcomeOf { addAdvancedDeliverySettings -emailDomains @($manySenders | Select-Object -First 25) -ips (testIps "192.0.2" 1 10) }
+assertTrue ($null -eq $outcome.Failure) "add must create a rule with exactly 10 IPs and 50 domains"
+$created = @($script:SimulationNewCalls)
+$sent = @($created | ForEach-Object { $_.Domains }) + @($script:SimulationSetCalls | ForEach-Object { $_.AddDomains }) | Where-Object { $_ }
+assertTrue (($created.Count -eq 1) -and ((valueCount $created[0].SenderIpRanges) -eq 10) -and (@($sent).Count -eq 50)) "a new rule at the limits must get our 10 IPs and 50 domains"
+
 # addDefender hands the retired IPs to both places that allow our IPs
 useAllowList @("192.0.2.1", "203.0.113.9")
 useRule -ips @("192.0.2.1", "203.0.113.9") -domains @("example.com", "ats.example.com")
@@ -315,7 +434,6 @@ resetCalls
 addDefender `
     -ips @("192.0.2.1") `
     -emailDomains @("example.com") `
-    -landingDomains @("landing.example") `
     -retire @("203.0.113.9")
 assertTrue ($script:ConnectionSetCalls.Count -eq 1) "addDefender must update the allow list that lists a retired IP"
 $change = $script:ConnectionSetCalls[0].Change
@@ -345,22 +463,30 @@ assertTrue ($script:SimulationSetCalls.Count -eq 1) "remove must take our IP out
 assertTrue ((sortedText $script:SimulationSetCalls[0].RemoveSenderIpRanges) -eq "192.0.2.1") "remove must take out our IP"
 assertTrue (-not ($script:SimulationSetCalls[0].BoundParameters -contains "RemoveDomains")) "remove must not pass a list with nothing in it"
 
-# The requirement: the rule is deleted only when no IP and no domain would
-# remain. Another vendor's IP alone keeps it.
-useRule -ips @("192.0.2.1", "198.51.100.9") -domains @("example.com", "ats.example.com")
+# Microsoft refuses a rule left with no IP, or with no domain (measured on a
+# test tenant, 2026-12-19). When every IP in the rule is ours and another
+# vendor's domains would be all that is left, or the other way round, our
+# entries cannot come out and the rule is not ours to delete. Those entries
+# match nothing on their own (Microsoft needs an IP and a domain), so nothing
+# is changed: the step says which entries keep the rule, and does not fail.
+useRule -ips @("192.0.2.1", "203.0.113.9") -domains @("send.example", "ats.send.example", "vendor.example", "other-vendor.example")
 resetCalls
-removeAdvancedDeliverySettings -emailDomains @("example.com") -ips @("192.0.2.1")
-assertTrue ($script:SimulationRemoveCalls.Count -eq 0) "remove must not delete a rule that keeps another vendor's IP"
-assertTrue ((sortedText $script:SimulationSetCalls[0].RemoveDomains) -eq "ats.example.com,example.com") "remove must take out our domains from a rule it keeps"
+$outcome = outcomeOf { removeAdvancedDeliverySettings -emailDomains @("send.example") -ips @("192.0.2.1", "192.0.2.2", "203.0.113.9") }
+assertTrue ($null -eq $outcome.Failure) "remove must not fail the step over a rule only another vendor's domains would be left in"
+assertTrue (($script:SimulationSetCalls.Count + $script:SimulationRemoveCalls.Count) -eq 0) "remove must not leave a rule with no IP, nor delete another vendor's domains"
+$named = @(namedIn $outcome.Shown "advanced_delivery_cannot_keep")
+assertTrue (($named.Count -eq 2) -and ((sortedText $named) -eq "other-vendor.example,vendor.example")) "remove must say once, with Write-Host, which of another vendor's domains keep the rule"
+assertTrue (@($outcome.Shown | Where-Object { $_ -like "removed_*" -or $_ -eq "other_entries_kept" }).Count -eq 0) "remove must not report a removal it did not make"
 
-# Another vendor's domain alone keeps it too, every IP in it being ours
-useRule -ips @("192.0.2.1", "203.0.113.9") -domains @("example.com", "ats.example.com", "vendor.example")
+# every domain in the rule ours, another vendor's IPs would be all that is left
+useRule -ips @("192.0.2.1", "198.51.100.9", "198.51.100.10") -domains @("send.example", "ats.send.example")
 resetCalls
-removeAdvancedDeliverySettings -emailDomains @("example.com") -ips @("192.0.2.1", "203.0.113.9")
-assertTrue ($script:SimulationRemoveCalls.Count -eq 0) "remove must not delete a rule that keeps another vendor's domain"
-assertTrue ($script:SimulationSetCalls.Count -eq 1) "remove must take our entries out of a rule another vendor's domain keeps"
-assertTrue ((sortedText $script:SimulationSetCalls[0].RemoveSenderIpRanges) -eq "192.0.2.1,203.0.113.9") "remove must take out every IP of ours from a rule it keeps"
-assertTrue ((sortedText $script:SimulationSetCalls[0].RemoveDomains) -eq "ats.example.com,example.com") "remove must take out our domains and keep another vendor's"
+$outcome = outcomeOf { removeAdvancedDeliverySettings -emailDomains @("send.example") -ips @("192.0.2.1", "203.0.113.9") }
+assertTrue ($null -eq $outcome.Failure) "remove must not fail the step over a rule only another vendor's IPs would be left in"
+assertTrue (($script:SimulationSetCalls.Count + $script:SimulationRemoveCalls.Count) -eq 0) "remove must not leave a rule with no domain, nor delete another vendor's IPs"
+$named = @(namedIn $outcome.Shown "advanced_delivery_cannot_keep")
+assertTrue (($named.Count -eq 2) -and ((sortedText $named) -eq (sortedText @("198.51.100.9", "198.51.100.10")))) "remove must say once, with Write-Host, which of another vendor's IPs keep the rule"
+assertTrue (@($outcome.Shown | Where-Object { $_ -like "removed_*" -or $_ -eq "other_entries_kept" }).Count -eq 0) "remove must not report a removal it did not make"
 
 useRule -ips @("198.51.100.9") -domains @("vendor.example")
 resetCalls
@@ -405,7 +531,6 @@ resetCalls
 removeDefender `
     -ips @("192.0.2.1") `
     -emailDomains @("example.com") `
-    -landingDomains @("landing.example") `
     -retire @("203.0.113.9")
 assertTrue ($script:ConnectionSetCalls.Count -eq 1) "removeDefender must update the allow list"
 assertTrue ((sortedText $script:ConnectionSetCalls[0].Change["Remove"]) -eq "192.0.2.1,203.0.113.9") "removeDefender must take our current and retired IPs out of the allow list"
@@ -457,10 +582,36 @@ useRule -ips @("192.0.2.1", "203.0.113.11") -domains @("example.com", "ats.examp
 $report = (checkDefender `
     -ips @("192.0.2.1") `
     -emailDomains @("example.com") `
-    -landingDomains @("landing.example") `
     -retire @("203.0.113.9", "203.0.113.11") *>&1) -join "`n"
 assertTrue ($report.Contains("203.0.113.9")) "checkDefender must give the allow list check the retired IPs"
 assertTrue ($report.Contains("203.0.113.11")) "checkDefender must give the Advanced Delivery check the retired IPs"
+
+# Every read stops the step when it fails. A read that returns nothing after
+# an error looks like a tenant without the policy or the rule: add would try
+# to create a rule the tenant already has, remove and check would report
+# nothing there. The step runner then names the step to run again.
+$readers = [ordered]@{
+    "addIpsToConnectionFilterPolicy" = { useAllowList @("198.51.100.7"); addIpsToConnectionFilterPolicy -ips @("192.0.2.1") }
+    "removeIpsFromConnectionFilterPolicy" = { useAllowList @("192.0.2.1"); removeIpsFromConnectionFilterPolicy -ips @("192.0.2.1") }
+    "checkIpsInConnectionFilterPolicy" = { useAllowList @("192.0.2.1"); checkIpsInConnectionFilterPolicy -ips @("192.0.2.1") }
+    "addAdvancedDeliverySettings on a shared rule" = { useRule -ips @("198.51.100.9") -domains @("vendor.example"); addAdvancedDeliverySettings -emailDomains @("send.example") -ips @("192.0.2.1") }
+    # the rule just created is read back for the domains past the first 20
+    "addAdvancedDeliverySettings creating the rule" = { $script:Simulation = $null; addAdvancedDeliverySettings -emailDomains $senderDomains -ips @("192.0.2.1") }
+    "removeAdvancedDeliverySettings" = { useRule -ips @("192.0.2.1", "198.51.100.9") -domains @("send.example", "vendor.example"); removeAdvancedDeliverySettings -emailDomains @("send.example") -ips @("192.0.2.1") }
+    "checkAdvancedDeliverySettings" = { useRule -ips @("192.0.2.1") -domains @("send.example"); checkAdvancedDeliverySettings -emailDomains @("send.example") -ips @("192.0.2.1") }
+}
+foreach ($reader in $readers.GetEnumerator()) {
+    resetCalls
+    & $reader.Value *>&1 | Out-Null
+    $unstopped = @($script:Reads | Where-Object { $_.ErrorAction -ne "Stop" } | ForEach-Object { $_.Command })
+    assertTrue ((@($script:Reads).Count -gt 0) -and ($unstopped.Count -eq 0)) "$($reader.Key) must stop the step when a read fails (-ErrorAction Stop): $($unstopped -join ', ')"
+}
+
+# Defender never used the landing page domains: asking for them made every
+# Defender script prompt for a list nothing reads
+foreach ($command in @("addDefender", "removeDefender", "checkDefender")) {
+    assertTrue (-not ((Get-Command $command).Parameters.Keys -contains "landingDomains")) "$command must not take landing page domains: Defender does not use them"
+}
 
 # Whether a script works out the retired IPs from the downloaded ones and hands
 # them to a command, whatever the variable is called. A call may go on over
@@ -476,7 +627,7 @@ function passesRetiredIps {
 }
 
 $whitelist = Get-Content -Raw "$PSScriptRoot/../whitelist.ps1"
-assertTrue ($whitelist.Contains('utils/defender.ps1')) "whitelist must load Microsoft 365 Defender support"
+assertTrue ($whitelist.Contains('utils/defender.ps1')) "whitelist must load Microsoft Defender for Office 365 support"
 assertTrue ($whitelist.Contains('addDefender')) "whitelist must apply the working Advanced Delivery configuration"
 assertTrue (-not $whitelist.Contains('addSafeUrls')) "whitelist must not add Simulation URLs: they are not needed for email simulations"
 assertTrue ($whitelist.Contains('removeSafeUrls')) "whitelist must remove the Simulation URLs earlier versions added"

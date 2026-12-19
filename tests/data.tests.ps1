@@ -135,4 +135,46 @@ foreach ($script in @("_allowed-senders-add.ps1", "_safe-senders-add.ps1")) {
 $check = Get-Content -Raw "$PSScriptRoot/../_allowed-senders-check.ps1"
 assertTrue ($check.Contains('checkAllowedSenders -domains $emailDomains')) "the check must look for the sender domains only, the ones add sets"
 
+# Which commands a script runs and which parameters it passes, read from its
+# syntax tree: a name in a comment or a text does not count
+function scriptSyntax {
+    param([string]$name)
+    $tokens = $null
+    $errors = $null
+    $syntax = [System.Management.Automation.Language.Parser]::ParseFile("$PSScriptRoot/../$name", [ref]$tokens, [ref]$errors)
+    assertTrue ($errors.Count -eq 0) "$name must parse"
+    return $syntax
+}
+
+function runsCommand {
+    param($syntax, [string]$command)
+    $calls = $syntax.FindAll({
+        param($node)
+        $node -is [System.Management.Automation.Language.CommandAst] -and $node.GetCommandName() -eq $command
+    }, $true)
+    return @($calls).Count -gt 0
+}
+
+function passesParameter {
+    param($syntax, [string]$parameter)
+    $uses = $syntax.FindAll({
+        param($node)
+        $node -is [System.Management.Automation.Language.CommandParameterAst] -and $node.ParameterName -eq $parameter
+    }, $true)
+    return @($uses).Count -gt 0
+}
+
+# Defender never used the landing page domains: whitelist and the Defender
+# scripts asked for a list nothing reads
+foreach ($script in @("whitelist.ps1", "_defender-add.ps1", "_defender-check.ps1", "_defender-remove.ps1")) {
+    $syntax = scriptSyntax $script
+    assertTrue (-not (runsCommand $syntax "landingDomains")) "$script must not ask for landing page domains: Defender does not use them"
+    assertTrue (-not (passesParameter $syntax "landingDomains")) "$script must not pass landing page domains to Defender"
+}
+# the scripts that take out, or list, what earlier versions added for the
+# landing page domains still ask for them
+foreach ($script in @("_allowed-senders-remove.ps1", "_safe-senders-remove.ps1", "_safe-urls-add.ps1", "_safe-urls-check.ps1", "_safe-urls-remove.ps1")) {
+    assertTrue (runsCommand (scriptSyntax $script) "landingDomains") "$script must still ask for the landing page domains it works on"
+}
+
 Write-Host "data prompt tests passed"

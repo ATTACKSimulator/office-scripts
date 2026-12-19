@@ -95,7 +95,7 @@ Every component has matching add, check, and remove commands.
 | Mailbox safe senders | `_safe-senders-add.ps1` | `_safe-senders-check.ps1` | `_safe-senders-remove.ps1` |
 | Simulation URLs (cleanup only) | `_safe-urls-add.ps1` (lists, adds nothing) | `_safe-urls-check.ps1` | `_safe-urls-remove.ps1` |
 | Transport rule | `_transport-rule-add.ps1` | `_transport-rule-check.ps1` | `_transport-rule-remove.ps1` |
-| Microsoft 365 Defender | `_defender-add.ps1` | `_defender-check.ps1` | `_defender-remove.ps1` |
+| Microsoft Defender for Office 365 | `_defender-add.ps1` | `_defender-check.ps1` | `_defender-remove.ps1` |
 
 `whitelist.ps1` applies all add operations in one guided workflow.
 
@@ -128,7 +128,7 @@ The check commands are read-only. Add and remove commands show a confirmation pr
 
 ## Custom domains
 
-The scripts automatically download the current ATTACK Simulator defaults. They then ask whether you want to supply custom email or landing page domains:
+The scripts automatically download the current ATTACK Simulator defaults. They then ask whether you want to supply custom email domains, and the commands that use landing page domains (`_allowed-senders-remove.ps1`, `_safe-senders-remove.ps1` and the `_safe-urls-*.ps1` commands) also ask for custom landing page domains:
 
 ```text
 [?] Would you like to add custom email domains? (y/N)
@@ -193,6 +193,7 @@ pwsh -NoProfile -File tests/custom.tests.ps1
 pwsh -NoProfile -File tests/data.tests.ps1
 pwsh -NoProfile -File tests/defender.tests.ps1
 pwsh -NoProfile -File tests/download.tests.ps1
+pwsh -NoProfile -File tests/i18n.tests.ps1
 pwsh -NoProfile -File tests/license.tests.ps1
 pwsh -NoProfile -File tests/review.tests.ps1
 pwsh -NoProfile -File tests/safe-senders.tests.ps1
@@ -205,7 +206,16 @@ Contributions should preserve existing customer configuration, avoid broad polic
 
 ## Changes
 
-### 2026-12-19
+### 2026-12-19 (v1.2.0)
+
+- **Advanced Delivery limits are checked first.** The rule holds at most 10 sending IPs and 50 domains, every vendor's together. When ATTACK Simulator's entries do not fit, the rule is left as it is and the step says how full the rule is and how much of it belongs to others, instead of Microsoft 365's bare "out of range".
+- **A rule that cannot stay is left alone.** Microsoft 365 refuses an Advanced Delivery rule with no IP or no domain. When removing ATTACK Simulator's entries would leave one, `_defender-remove.ps1` leaves the rule as it is, ATTACK Simulator's entries included, and lists the other entries, which do nothing on their own. If they are no longer used, remove them in the Microsoft Defender portal and run the command again.
+- **Failed reads stop the step.** A passing network error while reading the Advanced Delivery rule, the connection filter policy or the Simulation URLs no longer looks like "nothing there".
+- **Fewer questions.** `whitelist.ps1` and the Defender commands no longer ask for custom landing page domains, which they never used.
+- **Simulation URLs are removed ten at a time** instead of one call per entry.
+- **Product name.** The texts say Microsoft Defender for Office 365, the current name of the product these settings belong to.
+
+### 2026-12-19 (v1.1.0)
 
 - **Other vendors' entries are kept.** Microsoft 365 has one Advanced Delivery rule per tenant, shared by every phishing simulation vendor. Earlier versions removed from it every IP and domain that was not ATTACK Simulator's, and `_defender-remove.ps1` deleted the whole rule. Now only ATTACK Simulator's entries are added or removed; the rule is deleted only when nothing else is left in it. The connection filter IP allow list is treated the same way.
 - **Retired IPs are removed.** `168.245.96.234` and `159.183.233.198`, shared SendGrid addresses ATTACK Simulator no longer sends from, are taken out of the connection filter IP allow list and of Advanced Delivery. Earlier versions added them and never took them out. `_defender-check.ps1` lists any that are still there.

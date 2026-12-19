@@ -12,6 +12,11 @@
 # for the current landing page domains and the retired hosts
 # ($script:RetiredLandingHosts, utils/data.ps1).
 
+# Entries removed in one call: an old tenant can hold dozens of ours, and one
+# call each is slow and exposed to a passing network error. Exchange takes
+# several in one call (measured on a test tenant, 2026-12-19).
+$script:SafeUrlsPerCall = 10
+
 function safeUrlPatterns {
     param(
         [string[]]$urls
@@ -33,7 +38,7 @@ function findSafeUrls {
     )
 
     $patterns = safeUrlPatterns -urls $urls
-    $existing = @(Get-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Allow | Select-Object -ExpandProperty Value)
+    $existing = @(Get-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Allow -ErrorAction Stop | Select-Object -ExpandProperty Value)
     return @($existing | Where-Object { $_ -and $patterns -contains $_.ToLowerInvariant() })
 }
 
@@ -59,10 +64,11 @@ function removeSafeUrls {
         Write-Host (t "safe_urls_none_found") -ForegroundColor green
         return
     }
-    foreach ($entry in $found) {
-        Write-Host (t "removing_url" $entry)
-        # Exchange returns the removed entry: the line above already names it
-        Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $entry -ErrorAction Stop | Out-Null
+    for ($skip = 0; $skip -lt $found.Count; $skip += $script:SafeUrlsPerCall) {
+        $batch = @($found | Select-Object -Skip $skip -First $script:SafeUrlsPerCall)
+        $batch | ForEach-Object { Write-Host (t "removing_url" $_) }
+        # Exchange returns the removed entries: the lines above already name them
+        Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $batch -ErrorAction Stop | Out-Null
     }
 }
 

@@ -1,6 +1,11 @@
 # Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
 # Use is subject to the LICENSE file of this repository.
 
+# A read that fails (a passing network error) stops the step: it must not look
+# like "nothing there", which would make add create a second rule and remove
+# report success. With no rule, Get-ExoPhishSimOverrideRule returns nothing
+# and no error (measured on a test tenant, 2026-12-19).
+
 # Exchange hands its lists back as its own value types (IP ranges, domain
 # names): compare them as trimmed text
 function textValues {
@@ -22,7 +27,7 @@ function addIpsToConnectionFilterPolicy {
         [string[]]$retire = @()
     )
 
-    $defaultPolicy = Get-HostedConnectionFilterPolicy -Identity Default
+    $defaultPolicy = Get-HostedConnectionFilterPolicy -Identity Default -ErrorAction Stop
     if (-not $defaultPolicy) {
         throw (t "no_connection_filter")
     }
@@ -49,7 +54,7 @@ function removeIpsFromConnectionFilterPolicy {
         [string[]]$ips
     )
 
-    $defaultPolicy = Get-HostedConnectionFilterPolicy -Identity Default
+    $defaultPolicy = Get-HostedConnectionFilterPolicy -Identity Default -ErrorAction Stop
     if (-not $defaultPolicy) {
         Write-Host (t "no_connection_filter") -ForegroundColor red
         return
@@ -70,7 +75,7 @@ function checkIpsInConnectionFilterPolicy {
         [string[]]$retire = @()
     )
 
-    $defaultPolicy = Get-HostedConnectionFilterPolicy -Identity Default
+    $defaultPolicy = Get-HostedConnectionFilterPolicy -Identity Default -ErrorAction Stop
     if (-not $defaultPolicy) {
         throw (t "no_connection_filter")
     }
@@ -138,6 +143,29 @@ function ensurePhishSimOverridePolicy {
 # 2026-12-19). Our sender domains with their ats.<domain> are more than that.
 $script:PhishSimDomainsPerCall = 20
 
+# What the one Advanced Delivery rule can hold in all, every vendor's entries
+# together: 10 sending IPs (Exchange refuses an 11th, measured on a test
+# tenant) and 50 domains (learn.microsoft.com, Advanced delivery).
+$script:PhishSimMaxIps = 10
+$script:PhishSimMaxDomains = 50
+
+# Stops the step, before anything is written, when our entries do not fit in
+# the rule. Exchange would refuse the call with a bare "out of range"; this
+# says how full the rule is and how much of it is other vendors'.
+function assertSimulationRuleFits {
+    param (
+        [int]$ipCount,
+        [int]$domainCount,
+        [int]$foreignIpCount,
+        [int]$foreignDomainCount
+    )
+
+    if ($ipCount -le $script:PhishSimMaxIps -and $domainCount -le $script:PhishSimMaxDomains) {
+        return
+    }
+    throw (t "advanced_delivery_full" @($script:PhishSimMaxIps, $script:PhishSimMaxDomains, $ipCount, $domainCount, $foreignIpCount, $foreignDomainCount))
+}
+
 # Gives the rule the domains that did not fit in the first call, 20 at a time
 function addSimulationDomainsInBatches {
     param (
@@ -171,7 +199,7 @@ function addAdvancedDeliverySettings {
     $SimulationSenderDomains = getSimulationSenderDomains -emailDomains $emailDomains
 
     # Check if the simulation already exists
-    $existingSimulation = Get-ExoPhishSimOverrideRule
+    $existingSimulation = Get-ExoPhishSimOverrideRule -ErrorAction Stop
 
     if ($existingSimulation) {
         Write-Host (t "existing_simulation_found")
@@ -183,6 +211,11 @@ function addAdvancedDeliverySettings {
         $domainsToAdd = @($SimulationSenderDomains | Where-Object { $_ -notin $ruleDomains })
         $firstDomains = @($domainsToAdd | Select-Object -First $script:PhishSimDomainsPerCall)
         $laterDomains = @($domainsToAdd | Select-Object -Skip $script:PhishSimDomainsPerCall)
+        assertSimulationRuleFits `
+            -ipCount ($ruleIps.Count - $ipsToRemove.Count + $ipsToAdd.Count) `
+            -domainCount ($ruleDomains.Count + $domainsToAdd.Count) `
+            -foreignIpCount @($ruleIps | Where-Object { $_ -notin $ips -and $_ -notin $retire }).Count `
+            -foreignDomainCount @($ruleDomains | Where-Object { $_ -notin $SimulationSenderDomains }).Count
 
         # only the lists that change are given to Exchange
         $change = @{}
@@ -202,6 +235,7 @@ function addAdvancedDeliverySettings {
     } else {
         Write-Host (t "no_simulation_found") -ForegroundColor yellow
 
+        assertSimulationRuleFits -ipCount @($ips).Count -domainCount $SimulationSenderDomains.Count -foreignIpCount 0 -foreignDomainCount 0
         # the rule lives in the policy: on a new tenant, create the policy first
         ensurePhishSimOverridePolicy
         $firstDomains = @($SimulationSenderDomains | Select-Object -First $script:PhishSimDomainsPerCall)
@@ -209,7 +243,7 @@ function addAdvancedDeliverySettings {
         New-ExoPhishSimOverrideRule -Policy PhishSimOverridePolicy -SenderIpRanges $ips -Domains $firstDomains -ErrorAction Stop
         if ($laterDomains.Count -gt 0) {
             # the rule just created is the tenant's only one
-            addSimulationDomainsInBatches -identity (Get-ExoPhishSimOverrideRule).Identity -domains $laterDomains
+            addSimulationDomainsInBatches -identity (Get-ExoPhishSimOverrideRule -ErrorAction Stop).Identity -domains $laterDomains
         }
 
         Write-Host (t "added_phishing_simulation") -ForegroundColor green
@@ -218,9 +252,7 @@ function addAdvancedDeliverySettings {
 
 # Takes our entries ($ips: current and retired, and our simulation domains)
 # out of the shared rule. The rule itself is deleted only when nothing else is
-# left in it; another vendor's entries keep it. A rule left with another
-# vendor's domains but none of its IPs cannot match anything, and Exchange may
-# refuse it: the step then fails and says so.
+# left in it; another vendor's entries keep it.
 function removeAdvancedDeliverySettings {
     param (
         [Parameter(Mandatory=$true)]
@@ -230,7 +262,7 @@ function removeAdvancedDeliverySettings {
     )
 
     # Check if the simulation already exists
-    $existingSimulation = Get-ExoPhishSimOverrideRule
+    $existingSimulation = Get-ExoPhishSimOverrideRule -ErrorAction Stop
     if (-not $existingSimulation) {
         Write-Host (t "no_existing_simulation") -ForegroundColor red
         return
@@ -245,6 +277,16 @@ function removeAdvancedDeliverySettings {
     if ($ipsToRemove.Count -eq $ruleIps.Count -and $domainsToRemove.Count -eq $ruleDomains.Count) {
         Remove-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity -Confirm:$false -ErrorAction Stop
         Write-Host (t "removed_phishing_simulation") -ForegroundColor green
+        return
+    }
+
+    # Exchange refuses a rule left with no IP or no domain (measured on a test
+    # tenant). Other entries that would be left without the other half cannot
+    # match anything on their own: the rule is left as it is, ours included,
+    # and the admin is told which entries keep it (Dan, 2026-12-19).
+    if ($ipsToRemove.Count -eq $ruleIps.Count -or $domainsToRemove.Count -eq $ruleDomains.Count) {
+        $others = @($ruleIps | Where-Object { $_ -notin $ipsToRemove }) + @($ruleDomains | Where-Object { $_ -notin $domainsToRemove })
+        Write-Host (t "advanced_delivery_cannot_keep" ($others -join ", ")) -ForegroundColor yellow
         return
     }
 
@@ -273,7 +315,7 @@ function checkAdvancedDeliverySettings {
     )
 
     # Check if the simulation already exists
-    $existingSimulation = Get-ExoPhishSimOverrideRule
+    $existingSimulation = Get-ExoPhishSimOverrideRule -ErrorAction Stop
     if (-not $existingSimulation) {
         throw (t "no_existing_simulation")
     }
@@ -314,8 +356,6 @@ function addDefender {
         [string[]]$ips,
         [Parameter(Mandatory=$true)]
         [string[]]$emailDomains,
-        [Parameter(Mandatory=$true)]
-        [string[]]$landingDomains,
         # IPs we no longer send from (retiredSenderIps)
         [string[]]$retire = @()
     )
@@ -331,8 +371,6 @@ function removeDefender {
         [string[]]$ips,
         [Parameter(Mandatory=$true)]
         [string[]]$emailDomains,
-        [Parameter(Mandatory=$true)]
-        [string[]]$landingDomains,
         # IPs we no longer send from (retiredSenderIps)
         [string[]]$retire = @()
     )
@@ -351,8 +389,6 @@ function checkDefender {
         [string[]]$ips,
         [Parameter(Mandatory=$true)]
         [string[]]$emailDomains,
-        [Parameter(Mandatory=$true)]
-        [string[]]$landingDomains,
         # IPs we no longer send from (retiredSenderIps)
         [string[]]$retire = @()
     )
