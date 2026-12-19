@@ -13,6 +13,7 @@ $scriptPath = Split-Path -Parent $MyInvocation.MyCommand.Path
 . "$scriptPath/utils/safe-senders.ps1"
 . "$scriptPath/utils/safe-urls.ps1"
 . "$scriptPath/utils/defender.ps1"
+. "$scriptPath/utils/steps.ps1"
 
 Select-Language
 
@@ -25,24 +26,21 @@ $landingDomains = landingDomains
 # Only sender domains are allowed and safe senders; the ATTACK Simulator
 # landing page domains earlier versions added there are taken back out
 $retiredSenders = retiredSenderDomains -emailDomains $emailDomains
+# the IPs ATTACK Simulator no longer sends from come out of Microsoft Defender
+$retiredIps = retiredSenderIps -ips $ips
 
-review -emailDomains $emailDomains -retiredSenders $retiredSenders -ips $ips
+review -emailDomains $emailDomains -retiredSenders $retiredSenders -ips $ips -retiredIps $retiredIps
 
 connect
 
-try {
-    addAllowedSenders -domains $emailDomains -retire $retiredSenders
-    addTransportRule -ips $ips
-    addSafeSenders -domains $emailDomains -retire $retiredSenders
+# Each step runs even if one before it fails; the end lists any that did not
+# finish (see utils/steps.ps1)
+$null = invokeSteps -steps ([ordered]@{
+    (t "step_allowed_senders") = { addAllowedSenders -domains $emailDomains -retire $retiredSenders }
+    (t "step_transport_rule") = { addTransportRule -ips $ips }
+    (t "step_safe_senders") = { addSafeSenders -domains $emailDomains -retire $retiredSenders }
     # Simulation URLs are not needed: take out what an earlier version added
     # for ATTACK Simulator's landing page domains (never for ones typed here)
-    removeSafeUrls -urls (downloadLandingDomains)
-    addDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains
-
-    Write-Host (t "done_wait") -ForegroundColor green
-} catch {
-    Write-Host $_ -ForegroundColor red
-    # show the file path and line number where the error occurred
-    Write-Host $_.InvocationInfo.PositionMessage -ForegroundColor red
-    Write-Host (t "error_occurred") -ForegroundColor red
-}
+    (t "step_safe_urls") = { removeSafeUrls -urls (downloadLandingDomains) }
+    (t "step_defender") = { addDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains -retire $retiredIps }
+})

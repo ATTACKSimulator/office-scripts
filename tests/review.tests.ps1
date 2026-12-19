@@ -39,4 +39,12 @@ function nothingToRetire { return @() }
 $plan = (review -emailDomains @("send.example") -retiredSenders (nothingToRetire) -ips @("192.0.2.1") 6>&1) -join "`n"
 assertTrue (-not $plan.Contains("sender_cleanup_label")) "with nothing to retire the plan must not show a cleanup line"
 
+# our retired sending IPs, taken out of the allow list and Advanced Delivery
+$plan = (review -emailDomains @("send.example") -retiredSenders (nothingToRetire) -ips @("192.0.2.1") -retiredIps @("203.0.113.9", "203.0.113.10") 6>&1) -join "`n"
+assertTrue ($plan.Contains("defender_retired_ips_label 2 | 203.0.113.9, 203.0.113.10")) "the plan must show the retired IPs taken out of Defender"
+$plan = (review -emailDomains @("send.example") -retiredSenders (nothingToRetire) -ips @("192.0.2.1") -retiredIps (nothingToRetire) 6>&1) -join "`n"
+assertTrue (-not $plan.Contains("defender_retired_ips_label")) "with no IP to retire the plan must not show a retired IP line"
+$plan = (review -emailDomains @("send.example") -retiredSenders (nothingToRetire) -ips @("192.0.2.1") -retiredIps @() 6>&1) -join "`n"
+assertTrue (-not $plan.Contains("defender_retired_ips_label")) "an empty list of retired IPs must not show a retired IP line"
+
 Write-Host "review tests passed"

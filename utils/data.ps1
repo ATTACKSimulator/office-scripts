@@ -11,6 +11,17 @@ $script:RetiredLandingHosts = @(
     "guardme.site"
 )
 
+# Sending IPs ATTACK Simulator used to have. Earlier versions allowed them in
+# Microsoft Defender; they are shared SendGrid addresses (no mail of ours since
+# 2026-08-15, dropped from the downloaded list on 2026-10-22), so anyone sending
+# from them would skip the tenant's spam filter. The scripts take them back out.
+# They are kept here because nothing else remembers them: the downloaded list
+# holds only the current IPs.
+$script:RetiredSenderIps = @(
+    "168.245.96.234",
+    "159.183.233.198"
+)
+
 # Domains trimmed, lower case and each once
 function normalizedDomains {
     param(
@@ -69,4 +80,15 @@ function retiredSenderDomains {
     $senders = normalizedDomains -domains (@($emailDomains) + (downloadEmailDomains))
     return @(normalizedDomains -domains (@(downloadLandingDomains) + $script:RetiredLandingHosts) |
         Where-Object { $_ -notin $senders })
+}
+
+# The retired sending IPs to take out, except one that is back in the current
+# list ($ips): that one is ours again and stays.
+function retiredSenderIps {
+    param(
+        [string[]]$ips
+    )
+
+    $current = @($ips | ForEach-Object { "$_".Trim() })
+    return @($script:RetiredSenderIps | Where-Object { $_ -notin $current })
 }

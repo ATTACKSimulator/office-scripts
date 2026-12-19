@@ -6,7 +6,9 @@ function review {
     param (
         [string[]]$emailDomains,
         [string[]]$retiredSenders,
-        [string[]]$ips
+        [string[]]$ips,
+        # the IPs we no longer send from, taken out of Defender (retiredSenderIps)
+        [string[]]$retiredIps
     )
 
     $senders = $emailDomains -join ', '
@@ -25,6 +27,10 @@ function review {
     }
     Write-Host (t "safe_urls_cleanup_label") -ForegroundColor Blue
     Write-Host (t "defender_ips_label" @($ips.Length, ($ips -join ', '))) -ForegroundColor Blue
+    $retiredIps = @($retiredIps | Where-Object { $_ })
+    if ($retiredIps.Count -gt 0) {
+        Write-Host (t "defender_retired_ips_label" @($retiredIps.Count, ($retiredIps -join ', '))) -ForegroundColor Blue
+    }
     Write-Host (t "defender_email_domains_label" @($simulationDomains.Length, ($simulationDomains -join ', '))) -ForegroundColor Blue
     Write-Host ""
     prompt -message (t "review_confirm")

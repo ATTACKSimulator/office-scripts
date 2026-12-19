@@ -153,7 +153,7 @@ To remove the ATTACK Simulator configuration, run:
 
 The Simulation URLs command removes the ATTACK Simulator entries an earlier version added (current landing page domains and the retired hosts). It never changes entries you added, customer Safe Links policies or exclusions.
 
-The Defender remove command removes the configured ATTACK Simulator IPs from the default Connection Filter policy and removes the existing third-party phishing simulation Advanced Delivery rule. Review the displayed plan before confirming removal.
+The Defender remove command takes ATTACK Simulator's IPs, current and retired, out of the default Connection Filter policy, and ATTACK Simulator's IPs and domains out of the third-party phishing simulation Advanced Delivery rule. Every other entry stays, other vendors' and your own; the Advanced Delivery rule itself is removed only when nothing else is left in it.
 
 ## Limitations and troubleshooting
 
@@ -175,6 +175,10 @@ Connect-ExchangeOnline
 
 The supported workflow does not require `Microsoft.Graph.Security` or any `*-MgSecurityTiIndicator` command.
 
+### The browser warns about a non-secure form after you sign in
+
+When the sign-in opens in a browser, as it does on macOS, the browser can warn that the form will be sent in a way that is not secure, right after you sign in. This comes from Microsoft's sign-in library, not from these scripts: since MSAL.NET 4.82.0 (ExchangeOnlineManagement 3.11.1 includes 4.90.0), the sign-in answer is posted as a form to `http://localhost:<port>`, where the PowerShell session on your own computer is waiting for it. Browsers warn about any form sent from an `https` page to an `http` address. The answer does not leave your computer, so you can send the form. If the browser shows the address and it is not `localhost` or `127.0.0.1`, cancel.
+
 ### Changes are not immediately visible
 
 Microsoft 365 configuration changes can take several minutes to propagate. Use the matching check command after propagation instead of repeatedly applying the add command.
@@ -193,12 +197,21 @@ pwsh -NoProfile -File tests/license.tests.ps1
 pwsh -NoProfile -File tests/review.tests.ps1
 pwsh -NoProfile -File tests/safe-senders.tests.ps1
 pwsh -NoProfile -File tests/safe-urls.tests.ps1
+pwsh -NoProfile -File tests/steps.tests.ps1
 pwsh -NoProfile -File tests/transport-rule.tests.ps1
 ```
 
 Contributions should preserve existing customer configuration, avoid broad policy replacement, and include regression coverage for every changed operation.
 
 ## Changes
+
+### 2026-12-19
+
+- **Other vendors' entries are kept.** Microsoft 365 has one Advanced Delivery rule per tenant, shared by every phishing simulation vendor. Earlier versions removed from it every IP and domain that was not ATTACK Simulator's, and `_defender-remove.ps1` deleted the whole rule. Now only ATTACK Simulator's entries are added or removed; the rule is deleted only when nothing else is left in it. The connection filter IP allow list is treated the same way.
+- **Retired IPs are removed.** `168.245.96.234` and `159.183.233.198`, shared SendGrid addresses ATTACK Simulator no longer sends from, are taken out of the connection filter IP allow list and of Advanced Delivery. Earlier versions added them and never took them out. `_defender-check.ps1` lists any that are still there.
+- **A failed step no longer stops the others.** Each step of `whitelist.ps1` runs even if one before it fails, for example on a passing Microsoft 365 network error. The end lists the steps that did not finish; running the script again finishes them.
+- **Sign-in warning explained.** On macOS the browser can warn about a non-secure form after you sign in; see [Limitations and troubleshooting](#limitations-and-troubleshooting).
+- **Quieter clean-up.** Removing old Simulation URLs no longer prints the objects Microsoft 365 returns for each entry.
 
 ### 2026-12-17
 

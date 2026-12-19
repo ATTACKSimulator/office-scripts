@@ -1,20 +1,46 @@
 # Copyright (c) 2024-2026 ATTACK Simulator S.R.L. All rights reserved.
 # Use is subject to the LICENSE file of this repository.
 
+# Exchange hands its lists back as its own value types (IP ranges, domain
+# names): compare them as trimmed text
+function textValues {
+    param (
+        $values
+    )
+
+    return @($values | ForEach-Object { "$_".Trim() } | Where-Object { $_ })
+}
+
+# The default connection filter policy holds one IP allow list for the whole
+# tenant, other vendors' and the customer's own entries included: only our
+# current IPs go in and only our retired ones ($retire) come out.
 function addIpsToConnectionFilterPolicy {
     param (
         [Parameter(Mandatory=$true)]
-        [string[]]$ips
+        [string[]]$ips,
+        # IPs we no longer send from (retiredSenderIps)
+        [string[]]$retire = @()
     )
 
     $defaultPolicy = Get-HostedConnectionFilterPolicy -Identity Default
-    if ($defaultPolicy) {
-        # Update the existing default policy
-        Set-HostedConnectionFilterPolicy -Identity Default -IPAllowList ($defaultPolicy.IPAllowList + $ips | Select-Object -Unique)
-        Write-Host (t "updated_connection_filter") -ForegroundColor green
-    } else {
+    if (-not $defaultPolicy) {
         throw (t "no_connection_filter")
     }
+
+    $current = @(textValues $defaultPolicy.IPAllowList)
+    $missing = @($ips | Where-Object { $_ -notin $current } | Select-Object -Unique)
+    $retiredPresent = @($current | Where-Object { $_ -in $retire })
+    if ($missing.Count -eq 0 -and $retiredPresent.Count -eq 0) {
+        Write-Host (t "all_ips_added") -ForegroundColor green
+        return
+    }
+
+    # Exchange's Add/Remove form changes only these entries, whatever else the list holds
+    $change = @{}
+    if ($missing.Count -gt 0) { $change.Add = $missing }
+    if ($retiredPresent.Count -gt 0) { $change.Remove = $retiredPresent }
+    Set-HostedConnectionFilterPolicy -Identity Default -IPAllowList $change -ErrorAction Stop
+    Write-Host (t "updated_connection_filter") -ForegroundColor green
 }
 
 function removeIpsFromConnectionFilterPolicy {
@@ -24,49 +50,46 @@ function removeIpsFromConnectionFilterPolicy {
     )
 
     $defaultPolicy = Get-HostedConnectionFilterPolicy -Identity Default
-    if ($defaultPolicy) {
-        # Update the existing default policy
-        Set-HostedConnectionFilterPolicy -Identity Default -IPAllowList ($defaultPolicy.IPAllowList | Where-Object { $_ -notin $ips })
-        Write-Host (t "removed_ips_connection_filter") -ForegroundColor green
-    } else {
+    if (-not $defaultPolicy) {
         Write-Host (t "no_connection_filter") -ForegroundColor red
+        return
     }
+
+    $present = @(textValues $defaultPolicy.IPAllowList | Where-Object { $_ -in $ips })
+    if ($present.Count -gt 0) {
+        Set-HostedConnectionFilterPolicy -Identity Default -IPAllowList @{ Remove = $present } -ErrorAction Stop
+    }
+    Write-Host (t "removed_ips_connection_filter") -ForegroundColor green
 }
 
 function checkIpsInConnectionFilterPolicy {
     param (
         [Parameter(Mandatory=$true)]
-        [string[]]$ips
+        [string[]]$ips,
+        # IPs we no longer send from (retiredSenderIps)
+        [string[]]$retire = @()
     )
 
     $defaultPolicy = Get-HostedConnectionFilterPolicy -Identity Default
-    if ($defaultPolicy) {
-        # Check if the IP addresses are added to the policy
-        $missingIps = $ips | Where-Object { $_ -notin $defaultPolicy.IPAllowList }
-
-        if ($missingIps) {
-            Write-Host (t "missing_ips") -ForegroundColor yellow
-            $missingIps | ForEach-Object { Write-Host $_ }
-        } else {
-            Write-Host (t "all_ips_added") -ForegroundColor green
-        }
-    } else {
+    if (-not $defaultPolicy) {
         throw (t "no_connection_filter")
     }
-}
 
-function checkSimulationData {
-    param (
-        [Parameter(Mandatory=$true)]
-        [string[]]$existing,
-        [Parameter(Mandatory=$true)]
-        [string[]]$expected
-    )
-
-    $toAdd = $expected | Where-Object { $_ -notin $existing }
-    $toRemove = $existing | Where-Object { $_ -notin $expected }
-
-    return $toAdd, $toRemove
+    # only our own entries are judged: the rest of the list is the customer's
+    $current = @(textValues $defaultPolicy.IPAllowList)
+    $missing = @($ips | Where-Object { $_ -notin $current })
+    $retiredPresent = @($current | Where-Object { $_ -in $retire })
+    if ($missing.Count -gt 0) {
+        Write-Host (t "missing_ips") -ForegroundColor yellow
+        $missing | ForEach-Object { Write-Host $_ }
+    }
+    if ($retiredPresent.Count -gt 0) {
+        Write-Host (t "retired_ips_present") -ForegroundColor yellow
+        $retiredPresent | ForEach-Object { Write-Host $_ }
+    }
+    if ($missing.Count -eq 0 -and $retiredPresent.Count -eq 0) {
+        Write-Host (t "all_ips_added") -ForegroundColor green
+    }
 }
 
 # The Advanced Delivery domains: Microsoft matches a rule's domain against the
@@ -110,12 +133,39 @@ function ensurePhishSimOverridePolicy {
     Write-Host (t "created_phishing_simulation_policy") -ForegroundColor green
 }
 
+# Microsoft takes at most 20 domains in one call (New-ExoPhishSimOverrideRule
+# -Domains, Set-ExoPhishSimOverrideRule -AddDomains; learn.microsoft.com,
+# 2026-12-19). Our sender domains with their ats.<domain> are more than that.
+$script:PhishSimDomainsPerCall = 20
+
+# Gives the rule the domains that did not fit in the first call, 20 at a time
+function addSimulationDomainsInBatches {
+    param (
+        [Parameter(Mandatory=$true)]
+        $identity,
+        [string[]]$domains
+    )
+
+    $domains = @($domains)
+    for ($skip = 0; $skip -lt $domains.Count; $skip += $script:PhishSimDomainsPerCall) {
+        $batch = @($domains | Select-Object -Skip $skip -First $script:PhishSimDomainsPerCall)
+        Set-ExoPhishSimOverrideRule -Identity $identity -AddDomains $batch -ErrorAction Stop
+    }
+}
+
+# Advanced Delivery has one rule per tenant, shared by every phishing
+# simulation vendor the customer uses: only our current IPs and domains go in
+# and only our retired IPs ($retire) come out. Another vendor's entries are
+# never touched. Our sender domains have never changed, so no domain of ours
+# is retired.
 function addAdvancedDeliverySettings {
     param (
         [Parameter(Mandatory=$true)]
         [string[]]$emailDomains,
         [Parameter(Mandatory=$true)]
-        [string[]]$ips
+        [string[]]$ips,
+        # IPs we no longer send from (retiredSenderIps)
+        [string[]]$retire = @()
     )
 
     $SimulationSenderDomains = getSimulationSenderDomains -emailDomains $emailDomains
@@ -126,31 +176,51 @@ function addAdvancedDeliverySettings {
     if ($existingSimulation) {
         Write-Host (t "existing_simulation_found")
 
-        $ipsToAdd, $ipsToRemove = checkSimulationData -existing $existingSimulation.SenderIpRanges -expected $ips
-        $domainsToAdd, $domainsToRemove = checkSimulationData -existing $existingSimulation.Domains -expected $SimulationSenderDomains
+        $ruleIps = @(textValues $existingSimulation.SenderIpRanges)
+        $ruleDomains = @(textValues $existingSimulation.Domains)
+        $ipsToAdd = @($ips | Where-Object { $_ -notin $ruleIps })
+        $ipsToRemove = @($ruleIps | Where-Object { $_ -in $retire })
+        $domainsToAdd = @($SimulationSenderDomains | Where-Object { $_ -notin $ruleDomains })
+        $firstDomains = @($domainsToAdd | Select-Object -First $script:PhishSimDomainsPerCall)
+        $laterDomains = @($domainsToAdd | Select-Object -Skip $script:PhishSimDomainsPerCall)
 
-        # each difference is $null, one value or a list: @() counts all three,
-        # also under Set-StrictMode; the values given to Exchange stay as they are
-        if (@($ipsToAdd).Count -eq 0 -and @($ipsToRemove).Count -eq 0 -and @($domainsToAdd).Count -eq 0 -and @($domainsToRemove).Count -eq 0) {
+        # only the lists that change are given to Exchange
+        $change = @{}
+        if ($ipsToAdd.Count -gt 0) { $change.AddSenderIpRanges = $ipsToAdd }
+        if ($ipsToRemove.Count -gt 0) { $change.RemoveSenderIpRanges = $ipsToRemove }
+        if ($firstDomains.Count -gt 0) { $change.AddDomains = $firstDomains }
+        if ($change.Count -eq 0) {
             Write-Host (t "no_changes_detected") -ForegroundColor green
             return
         }
 
-        Set-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity -AddSenderIpRanges $ipsToAdd -RemoveSenderIpRanges $ipsToRemove -AddDomains $domainsToAdd -RemoveDomains $domainsToRemove
-        Write-Host (t "added_ips_domains" @(@($ipsToAdd).Count, @($domainsToAdd).Count)) -ForegroundColor green
-        Write-Host (t "removed_ips_domains" @(@($ipsToRemove).Count, @($domainsToRemove).Count)) -ForegroundColor green
+        Set-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity @change -ErrorAction Stop
+        addSimulationDomainsInBatches -identity $existingSimulation.Identity -domains $laterDomains
+        Write-Host (t "added_ips_domains" @($ipsToAdd.Count, $domainsToAdd.Count)) -ForegroundColor green
+        Write-Host (t "removed_ips_domains" @($ipsToRemove.Count, 0)) -ForegroundColor green
         Write-Host (t "updated_phishing_simulation") -ForegroundColor green
     } else {
         Write-Host (t "no_simulation_found") -ForegroundColor yellow
 
         # the rule lives in the policy: on a new tenant, create the policy first
         ensurePhishSimOverridePolicy
-        New-ExoPhishSimOverrideRule -Policy PhishSimOverridePolicy -SenderIpRanges $ips -Domains $SimulationSenderDomains -ErrorAction Stop
+        $firstDomains = @($SimulationSenderDomains | Select-Object -First $script:PhishSimDomainsPerCall)
+        $laterDomains = @($SimulationSenderDomains | Select-Object -Skip $script:PhishSimDomainsPerCall)
+        New-ExoPhishSimOverrideRule -Policy PhishSimOverridePolicy -SenderIpRanges $ips -Domains $firstDomains -ErrorAction Stop
+        if ($laterDomains.Count -gt 0) {
+            # the rule just created is the tenant's only one
+            addSimulationDomainsInBatches -identity (Get-ExoPhishSimOverrideRule).Identity -domains $laterDomains
+        }
 
         Write-Host (t "added_phishing_simulation") -ForegroundColor green
     }
 }
 
+# Takes our entries ($ips: current and retired, and our simulation domains)
+# out of the shared rule. The rule itself is deleted only when nothing else is
+# left in it; another vendor's entries keep it. A rule left with another
+# vendor's domains but none of its IPs cannot match anything, and Exchange may
+# refuse it: the step then fails and says so.
 function removeAdvancedDeliverySettings {
     param (
         [Parameter(Mandatory=$true)]
@@ -161,13 +231,35 @@ function removeAdvancedDeliverySettings {
 
     # Check if the simulation already exists
     $existingSimulation = Get-ExoPhishSimOverrideRule
+    if (-not $existingSimulation) {
+        Write-Host (t "no_existing_simulation") -ForegroundColor red
+        return
+    }
 
-    if ($existingSimulation) {
+    $SimulationSenderDomains = getSimulationSenderDomains -emailDomains $emailDomains
+    $ruleIps = @(textValues $existingSimulation.SenderIpRanges)
+    $ruleDomains = @(textValues $existingSimulation.Domains)
+    $ipsToRemove = @($ruleIps | Where-Object { $_ -in $ips })
+    $domainsToRemove = @($ruleDomains | Where-Object { $_ -in $SimulationSenderDomains })
+
+    if ($ipsToRemove.Count -eq $ruleIps.Count -and $domainsToRemove.Count -eq $ruleDomains.Count) {
         Remove-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity -Confirm:$false -ErrorAction Stop
         Write-Host (t "removed_phishing_simulation") -ForegroundColor green
-    } else {
-        Write-Host (t "no_existing_simulation") -ForegroundColor red
+        return
     }
+
+    # only the lists that change are given to Exchange
+    $change = @{}
+    if ($ipsToRemove.Count -gt 0) { $change.RemoveSenderIpRanges = $ipsToRemove }
+    if ($domainsToRemove.Count -gt 0) { $change.RemoveDomains = $domainsToRemove }
+    if ($change.Count -eq 0) {
+        Write-Host (t "no_changes_detected") -ForegroundColor green
+        return
+    }
+
+    Set-ExoPhishSimOverrideRule -Identity $existingSimulation.Identity @change -ErrorAction Stop
+    Write-Host (t "removed_ips_domains" @($ipsToRemove.Count, $domainsToRemove.Count)) -ForegroundColor green
+    Write-Host (t "other_entries_kept") -ForegroundColor green
 }
 
 function checkAdvancedDeliverySettings {
@@ -175,39 +267,44 @@ function checkAdvancedDeliverySettings {
         [Parameter(Mandatory=$true)]
         [string[]]$emailDomains,
         [Parameter(Mandatory=$true)]
-        [string[]]$ips
+        [string[]]$ips,
+        # IPs we no longer send from (retiredSenderIps)
+        [string[]]$retire = @()
     )
+
     # Check if the simulation already exists
     $existingSimulation = Get-ExoPhishSimOverrideRule
-
-    if ($existingSimulation) {
-        $SimulationSenderDomains = getSimulationSenderDomains -emailDomains $emailDomains
-        Write-Host (t "checking_updates")
-
-        $domainsToAdd, $domainsToRemove = checkSimulationData -existing $existingSimulation.Domains -expected $SimulationSenderDomains
-        if ($domainsToAdd) {
-            Write-Host (t "missing_domains_simulation") -ForegroundColor red
-            $domainsToAdd | ForEach-Object { Write-Host $_ }
-        } elseif ($domainsToRemove) {
-            Write-Host (t "extra_domains_simulation") -ForegroundColor red
-            $domainsToRemove | ForEach-Object { Write-Host $_ }
-        } else {
-            Write-Host (t "all_domains_up_to_date") -ForegroundColor green
-        }
-
-        $ipsToAdd, $ipsToRemove = checkSimulationData -existing $existingSimulation.SenderIpRanges -expected $ips
-        if ($ipsToAdd) {
-            Write-Host (t "missing_ips_simulation") -ForegroundColor red
-            $ipsToAdd | ForEach-Object { Write-Host $_ }
-        } elseif ($ipsToRemove) {
-            Write-Host (t "extra_ips_simulation") -ForegroundColor red
-            $ipsToRemove | ForEach-Object { Write-Host $_ }
-        } else {
-            Write-Host (t "all_ips_up_to_date") -ForegroundColor green
-        }
-
-    } else {
+    if (-not $existingSimulation) {
         throw (t "no_existing_simulation")
+    }
+
+    $SimulationSenderDomains = getSimulationSenderDomains -emailDomains $emailDomains
+    Write-Host (t "checking_updates")
+
+    # only our own entries are judged: the rest of the rule is other vendors'
+    $ruleIps = @(textValues $existingSimulation.SenderIpRanges)
+    $ruleDomains = @(textValues $existingSimulation.Domains)
+
+    $domainsMissing = @($SimulationSenderDomains | Where-Object { $_ -notin $ruleDomains })
+    if ($domainsMissing.Count -gt 0) {
+        Write-Host (t "missing_domains_simulation") -ForegroundColor red
+        $domainsMissing | ForEach-Object { Write-Host $_ }
+    } else {
+        Write-Host (t "all_domains_up_to_date") -ForegroundColor green
+    }
+
+    $ipsMissing = @($ips | Where-Object { $_ -notin $ruleIps })
+    $retiredPresent = @($ruleIps | Where-Object { $_ -in $retire })
+    if ($ipsMissing.Count -gt 0) {
+        Write-Host (t "missing_ips_simulation") -ForegroundColor red
+        $ipsMissing | ForEach-Object { Write-Host $_ }
+    }
+    if ($retiredPresent.Count -gt 0) {
+        Write-Host (t "retired_ips_present") -ForegroundColor yellow
+        $retiredPresent | ForEach-Object { Write-Host $_ }
+    }
+    if ($ipsMissing.Count -eq 0 -and $retiredPresent.Count -eq 0) {
+        Write-Host (t "all_ips_up_to_date") -ForegroundColor green
     }
 }
 
@@ -218,12 +315,14 @@ function addDefender {
         [Parameter(Mandatory=$true)]
         [string[]]$emailDomains,
         [Parameter(Mandatory=$true)]
-        [string[]]$landingDomains
+        [string[]]$landingDomains,
+        # IPs we no longer send from (retiredSenderIps)
+        [string[]]$retire = @()
     )
 
     Write-Host (t "adding_defender_settings")
-    addIpsToConnectionFilterPolicy -ips $ips
-    addAdvancedDeliverySettings -emailDomains $emailDomains -ips $ips
+    addIpsToConnectionFilterPolicy -ips $ips -retire $retire
+    addAdvancedDeliverySettings -emailDomains $emailDomains -ips $ips -retire $retire
 }
 
 function removeDefender {
@@ -233,12 +332,17 @@ function removeDefender {
         [Parameter(Mandatory=$true)]
         [string[]]$emailDomains,
         [Parameter(Mandatory=$true)]
-        [string[]]$landingDomains
+        [string[]]$landingDomains,
+        # IPs we no longer send from (retiredSenderIps)
+        [string[]]$retire = @()
     )
 
+    # the retired IPs are ours too: they come out with the current ones
+    $ours = @($ips) + @($retire | Where-Object { $_ })
+
     Write-Host (t "removing_defender_settings")
-    removeIpsFromConnectionFilterPolicy -ips $ips
-    removeAdvancedDeliverySettings -emailDomains $emailDomains -ips $ips
+    removeIpsFromConnectionFilterPolicy -ips $ours
+    removeAdvancedDeliverySettings -emailDomains $emailDomains -ips $ours
 }
 
 function checkDefender {
@@ -248,10 +352,12 @@ function checkDefender {
         [Parameter(Mandatory=$true)]
         [string[]]$emailDomains,
         [Parameter(Mandatory=$true)]
-        [string[]]$landingDomains
+        [string[]]$landingDomains,
+        # IPs we no longer send from (retiredSenderIps)
+        [string[]]$retire = @()
     )
 
     Write-Host (t "checking_defender_settings")
-    checkIpsInConnectionFilterPolicy -ips $ips
-    checkAdvancedDeliverySettings -emailDomains $emailDomains -ips $ips
+    checkIpsInConnectionFilterPolicy -ips $ips -retire $retire
+    checkAdvancedDeliverySettings -emailDomains $emailDomains -ips $ips -retire $retire
 }

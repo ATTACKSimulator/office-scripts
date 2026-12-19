@@ -16,5 +16,7 @@ connect
 $ips = downloadIps
 $emailDomains = emailDomains
 $landingDomains = landingDomains
+# the IPs ATTACK Simulator no longer sends from (utils/data.ps1)
+$retiredIps = retiredSenderIps -ips $ips
 
-removeDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains
+removeDefender -ips $ips -emailDomains $emailDomains -landingDomains $landingDomains -retire $retiredIps

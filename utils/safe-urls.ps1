@@ -61,7 +61,8 @@ function removeSafeUrls {
     }
     foreach ($entry in $found) {
         Write-Host (t "removing_url" $entry)
-        Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $entry -ErrorAction Stop
+        # Exchange returns the removed entry: the line above already names it
+        Remove-TenantAllowBlockListItems -ListType Url -ListSubType AdvancedDelivery -Entries $entry -ErrorAction Stop | Out-Null
     }
 }
 

@@ -93,6 +93,28 @@ function downloadLandingDomains { return @() }
 $retired = @(retiredSenderDomains -emailDomains @("custom-send.example"))
 assertTrue (($retired -join ",") -eq "s3-eu-west-1.amazonaws.com,guardme.site") "the retired hosts are retired even when the landing page list is empty"
 
+# The SendGrid addresses we sent from before our own servers. Other senders
+# share them, so the allow lists that still carry them are cleaned up.
+assertTrue (($script:RetiredSenderIps -join ",") -eq "168.245.96.234,159.183.233.198") "the retired sending IPs are the two old SendGrid addresses"
+$retiredIps = @(retiredSenderIps -ips @("192.0.2.1"))
+assertTrue (($retiredIps -join ",") -eq "168.245.96.234,159.183.233.198") "both old SendGrid addresses are retired while we do not send from them"
+$retiredIps = @(retiredSenderIps -ips @(" 168.245.96.234 ", "192.0.2.1"))
+assertTrue (($retiredIps -join ",") -eq "159.183.233.198") "an IP back in the current list, spaces around it or not, is no longer retired"
+$retiredIps = @(retiredSenderIps -ips @("159.183.233.198", "168.245.96.234"))
+assertTrue ($retiredIps.Count -eq 0) "nothing is retired when every old address is current again"
+
+# The step runner and the retired IPs speak every language, with a place for
+# each value they show
+foreach ($language in @("en", "es", "ro", "el", "fr", "de")) {
+    $texts = $script:Translations[$language]
+    foreach ($key in @("step_failed", "steps_failed", "run_again", "retired_ips_present", "defender_retired_ips_label")) {
+        assertTrue ($texts.ContainsKey($key)) "$language must translate $key"
+    }
+    assertTrue ($texts["step_failed"].Contains("{0}") -and $texts["step_failed"].Contains("{1}")) "$language step_failed must show the step and its error"
+    assertTrue ($texts["steps_failed"].Contains("{0}")) "$language steps_failed must name the failed steps"
+    assertTrue ($texts["defender_retired_ips_label"].Contains("{0}") -and $texts["defender_retired_ips_label"].Contains("{1}")) "$language defender_retired_ips_label must show the count and the IPs"
+}
+
 $whitelist = Get-Content -Raw "$PSScriptRoot/../whitelist.ps1"
 assertTrue (-not $whitelist.Contains('$emailDomains + $landingDomains')) "whitelist must not make landing page domains allowed or safe senders"
 assertTrue ($whitelist.Contains('addAllowedSenders -domains $emailDomains -retire $retiredSenders')) "whitelist must allow the sender domains and retire the landing page ones"

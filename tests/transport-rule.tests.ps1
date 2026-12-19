@@ -44,8 +44,38 @@ assertTrue ($script:NewCalls.Count -eq 1) "add must create the rule when it is m
 assertTrue (($script:NewCalls[0].SenderIpRanges -join ",") -eq "65.109.48.233,65.109.48.210") "the rule must match our current sending IPs"
 assertTrue ($script:NewCalls[0].SetSCL -eq "-1") "the rule must bypass spam filtering"
 
-$sources = (Get-ChildItem "$PSScriptRoot/.." -Recurse -Filter *.ps1 | Where-Object { $_.FullName -notlike "*tests*" } | ForEach-Object { Get-Content -Raw $_.FullName }) -join "`n"
-assertTrue (-not $sources.Contains("168.245.96.234")) "no script may carry the retired SendGrid address"
+# The rule once defaulted to a retired SendGrid address. The retired IPs are
+# written in one place, the list of IPs taken out ($script:RetiredSenderIps,
+# utils/data.ps1), so no script can add them again.
+function withoutRetiredIpsList {
+    param([string]$text)
+    $ast = [System.Management.Automation.Language.Parser]::ParseInput($text, [ref]$null, [ref]$null)
+    $list = $ast.Find({
+        param($node)
+        $node -is [System.Management.Automation.Language.AssignmentStatementAst] -and
+            $node.Left.Extent.Text -eq '$script:RetiredSenderIps'
+    }, $true)
+    if (-not $list) {
+        return $text
+    }
+    return $text.Remove($list.Extent.StartOffset, $list.Extent.EndOffset - $list.Extent.StartOffset)
+}
+
+# the tests are left out by their folder: a checkout's own path may contain "tests"
+$root = (Resolve-Path "$PSScriptRoot/..").Path
+$testsFolder = Join-Path $root "tests"
+$dataScript = Join-Path $root "utils/data.ps1"
+$scripts = @(Get-ChildItem $root -Recurse -Filter *.ps1 | Where-Object { $_.DirectoryName -ne $testsFolder })
+assertTrue ($scripts.FullName -contains $dataScript) "the retired address guard must read the scripts, utils/data.ps1 included"
+foreach ($script in $scripts) {
+    $text = Get-Content -Raw $script.FullName
+    if ($script.FullName -eq $dataScript) {
+        $text = withoutRetiredIpsList -text $text
+    }
+    foreach ($retiredIp in @("168.245.96.234", "159.183.233.198")) {
+        assertTrue (-not $text.Contains($retiredIp)) "$($script.Name) must not carry the retired SendGrid address $retiredIp outside the retired list"
+    }
+}
 
 # An existing rule with the old address is updated to the current ones
 $script:Rule = [pscustomobject]@{ Identity = "ATTACK Simulator"; SenderIpRanges = @("168.245.96.234") }
